@@ -1,39 +1,36 @@
-# What is Redis?
+### What is Redis?
 
 Redis is an open-source, in-memory data store used as:
 
-Cache → stores frequently accessed data for faster performance  
-Database → can persist data to disk  
-Message broker → supports queues and pub/sub systems  
-Session store → commonly used for login sessions, tokens, carts, etc.
+- Cache → stores frequently accessed data for faster performance  
+- Database → can persist data to disk .Persistence means saving data to disk so  it can survive a restart.
+- Message broker → supports queues and pub/sub systems  
+- Session store → commonly used for login sessions, tokens, carts, etc.
 
 Because Redis keeps data mainly in RAM (memory), it is extremely fast compared to traditional disk-based databases.
 
 Redis is a key-value store, but the “value” can be advanced structures like lists and sets, allowing applications to use Redis as:
-
-cache,  
-queue,  
-session store,  
-leaderboard,  
-and more.
+	cache,  
+	queue,  
+	session store,  
+	leaderboard,  
+	and more.
 
 Because of these data structures, Redis can behave like different systems.
 
-## Basic Key-Value Idea
+#### Basic Key-Value Idea
 
 Normally you think:
-
-key → value
+`key → value`
 
 Example:
-
-"name" → "Rahul"
+`"name" → "Rahul"`
 
 Simple.
 
-## But Redis Values Can Be Complex
+#### But Redis Values Can Be Complex
 
-Example:
+**Example:**
 
 "emails_queue" → [job1, job2, job3]
 
@@ -41,46 +38,43 @@ Now the value is a list.
 
 That list can behave like a queue.
 
-## 1. Redis as Cache
+#### 1. Redis as Cache
 
 Redis and the main database are two different systems.
 
-🧠 How it actually works
+🧠 **How it actually works**
 
 When Redis is used as a cache:
-
+```
 Client → Application → Redis (cache)  
                      ↓ miss  
                    Database
+```
+
 
 So:
-
 Redis = fast temporary storage (cache layer)  
 Database (DB) = permanent storage (source of truth)
 
 So Redis becomes a cache simply because:
+	it is fast  
+	data is temporary  
+	data can expire automatically
 
-it is fast  
-data is temporary  
-data can expire automatically
-
-Example:
-
+**Example:**
 SETEX user:101 60 "John"
 
 Meaning:
-
 Store for 60 seconds
 
 That is caching behavior.
 
-## 2. Redis as Queue
+#### 2. Redis as Queue
 
 Queues need:
-
-insert item  
-remove item  
-FIFO order
+	insert item  
+	remove item  
+	FIFO order
 
 Redis Lists support this naturally.
 
@@ -88,18 +82,16 @@ Internally
 "email_queue" → [email1, email2, email3]
 
 Redis key:
-
 email_queue
 
 Redis value:
-
 a LIST
 
-## 3. Redis as Session Store
+#### 3. Redis as Session Store
 
 Web apps need temporary user data.
 
-Example:
+**Example:**
 
 logged-in state  
 shopping cart  
@@ -118,33 +110,29 @@ If found:
 
 User is authenticated
 
-## 4. Redis as Rate Limiter
+#### 4. Redis as Rate Limiter
 
 Redis can count requests quickly.
 
-Example
+**Example**
 
 Track API requests:
-
 INCR api:user123
 
 Set expiry:
-
 EXPIRE api:user123 60
 
 Meaning:
-
 Count requests for 1 minute
 
 If count exceeds limit:
-
 Block request
 
-## What Happens If Redis Goes Down?
+### What Happens If Redis Goes Down?
 
 The impact depends on how Redis is being used in the system.
 
-## 1. If Redis Is Used as a Cache
+#### 1. If Redis Is Used as a Cache
 
 What Happens
 
@@ -174,7 +162,7 @@ Usually:
 
 The application still works, but slower.
 
-## 2. If Redis Stores User Sessions
+#### 2. If Redis Stores User Sessions
 
 What Happens
 
@@ -203,7 +191,7 @@ If Redis crashes:
 
 Session lookup fails → User appears unauthenticated
 
-## 3. If Redis Is Used for Queues
+#### 3. If Redis Is Used for Queues
 
 Redis is often used with systems like:
 
@@ -224,7 +212,7 @@ Payments delayed
 Notifications fail  
 Data synchronization pauses  
 
-## 4. If Redis Is Used for Rate Limiting
+#### 4. If Redis Is Used for Rate Limiting
 
 What Happens
 
@@ -242,7 +230,7 @@ API abuse
 DDoS vulnerability  
 Legitimate users blocked  
 
-## 5. If Redis Is Used as Primary Database
+#### 5. If Redis Is Used as Primary Database
 
 This is more serious.
 

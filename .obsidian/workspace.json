@@ -4,21 +4,49 @@
     "type": "split",
     "children": [
       {
-        "id": "297abf03d7677341",
+        "id": "9174a8de75782a8d",
         "type": "tabs",
         "children": [
           {
-            "id": "82b798390b39936e",
+            "id": "7bae1a086da67c35",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
+                "file": "High level design/advanced_system_thinking/what_happens_if_Redis_goes_down.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "rate_limiter"
+              "title": "what_happens_if_Redis_goes_down"
+            }
+          },
+          {
+            "id": "a4cfc37321e12516",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_handle_concurrency.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "how_redis_handle_concurrency"
+            }
+          },
+          {
+            "id": "8a67086d59d4556e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_is_single_threaded.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "how_redis_is_single_threaded"
             }
           }
         ]
@@ -100,7 +128,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
+                "file": "High level design/advanced_system_thinking/what_happens_if_Redis_goes_down.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -189,8 +217,12 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "82b798390b39936e",
+  "active": "7bae1a086da67c35",
   "lastOpenFiles": [
+    "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_is_single_threaded.md",
+    "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_handle_concurrency.md",
+    "High level design/advanced_system_thinking/what_happens_if_Redis_goes_down.md",
+    "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
     "High level design/system_design_problems/design-url-shortner/url shortener design.md",
     "Untitled.canvas",
     "Low level design/Design common snapshot/css3.cpp",
@@ -211,7 +243,6 @@
     "Low level design/Design Notification system/Drawing 2026-10-30 17.08.12.excalidraw.md",
     "Low level design/Design Notification system/UML - factory+observer.md",
     "Low level design/Design filesystem/UML - factory+observer.png",
-    "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_handle_concurrency.md",
     "Low level design/CallBack_problems/notes.md",
     "High level design/system_design_problems/design-paste-bin/design-pastebin.md",
     "Low level design/Design filesystem/UML.png",
