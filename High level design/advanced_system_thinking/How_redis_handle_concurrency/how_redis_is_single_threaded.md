@@ -4,20 +4,44 @@
 
 * Redis uses **one main thread** to execute commands.
 
-* Commands are handled sequentially:
-
-  ```
-  Client 1 -> SET key value
-  Client 2 -> GET key
-  Client 3 -> INCR counter
-  ```
-
-  Redis executes them one after another, not simultaneously.
+In traditional Redis command execution, one command runs at a time on the main execution thread.
+Suppose two requests come simultaneously:
+- Request A: `INCR counter`
+- Request B: `INCR counter`
+    
+Redis executes them one after another, not simultaneously.
 
 ### Why is it still fast?
 
 Redis keeps data **in memory (RAM)** and uses highly optimized data structures, so most operations take microseconds. By avoiding locks and thread synchronization overhead, Redis can often outperform multi-threaded systems for many workloads.
 
+ **1. RAM is much faster than disk**
+
+Imagine you want to read a user's request counter.
+- **Traditional database:** Often needs to access disk or its cache to retrieve data.
+- **Redis:** Usually retrieves the data directly from RAM.
+    
+RAM access is much faster than SSD or HDD access.
+
+ **2. Redis uses efficient data structures**
+
+Redis supports data structures such as:
+- Strings
+- Lists
+- Sets
+- Hashes
+- Sorted sets
+These are optimized for fast operations.
+
+ **3. Efficient command processing**
+
+Redis uses an event-driven architecture and processes commands efficiently, avoiding much of the overhead associated with handling many concurrent operations.
+
+ **4. No need to access disk for every request**
+
+Redis can keep frequently accessed data in RAM.
+
+It can save data to disk using RDB or AOF persistence, but normal read/write operations generally happen in memory.
 ### Common misconception
 
 Single-threaded **does not mean Redis uses only one CPU core for everything**.
@@ -98,6 +122,7 @@ On restart, Redis replays these commands to rebuild memory.
 **Benefit:** Much less data loss.
 
 So Redis stores **working data in RAM** for speed, but can **persist data to disk** for recovery.
+**"Persist data to disk" means saving or writing data from RAM (memory) onto disk (storage).**
 
 ---
 

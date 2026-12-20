@@ -49,7 +49,8 @@
               "title": "how_redis_is_single_threaded"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -128,7 +129,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "High level design/advanced_system_thinking/what_happens_if_Redis_goes_down.md",
+                "file": "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_is_single_threaded.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -217,11 +218,11 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "7bae1a086da67c35",
+  "active": "8a67086d59d4556e",
   "lastOpenFiles": [
+    "High level design/advanced_system_thinking/what_happens_if_Redis_goes_down.md",
     "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_is_single_threaded.md",
     "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_handle_concurrency.md",
-    "High level design/advanced_system_thinking/what_happens_if_Redis_goes_down.md",
     "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
     "High level design/system_design_problems/design-url-shortner/url shortener design.md",
     "Untitled.canvas",
