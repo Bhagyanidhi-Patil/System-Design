@@ -1,10 +1,8 @@
-# Problem Statement
-
-Design a Rate Limiter
+### Problem Statement
 
 A rate limiter controls how many requests a user/client can make within a specific time period.
 
-Examples:
+**Examples:**
 - A user can send 100 API requests per minute
 - A client can make 1000 requests per hour
 - Login attempts limited to 5 per minute
@@ -14,78 +12,70 @@ If the limit is exceeded:
 - Delay request
 - Queue request
 
-## Why Do We Need Rate Limiting?
+### Why Do We Need Rate Limiting?
 
-### Protect Servers
+#### Protect Servers
 
 Prevent overload from excessive traffic.
 
-### Prevent Abuse
+#### Prevent Abuse
 
 Stop bots, brute-force attacks, API misuse.
 
-### Fair Resource Usage
+#### Fair Resource Usage
 
 Prevent one user from consuming all resources.
 
-### Cost Control
+#### Cost Control
 
 Reduce infrastructure costs, Reduces unnecessary backend work by rejecting excess traffic early.
 
-Example:
+**Example:**
 
-Without rate limiting:
+**Without rate limiting:**
 
 User A → 1,000,000 requests
 Server crashes
 
-With rate limiting:
+**With rate limiting:**
 
 Allowed = 100 requests/minute
 Excess requests rejected
 
-## Functional Requirements
-
-### Must Have
+### Functional Requirements
 - Allow requests within limit
 - Reject requests beyond limit
 - Support different users
 - Support configurable limits
 
-Example:
-
+**Example:**
 User A → 100 req/min
 User B → 1000 req/min
 
-### Nice to Have
+##### Nice to Have
 - Distributed deployment
 - Low latency
 - High availability
 - Analytics
 
-## Non-Functional Requirements
+### Non-Functional Requirements
 
-### High Performance
+##### High Performance
 
 Rate limit check should be very fast.
 
-Target:
+Target: < 1 ms
 
-< 1 ms
-
-### Scalable
-
+##### Scalable
 Millions of users.
 
-### Fault Tolerant
-
+##### Fault Tolerant
 Failure of one node shouldn't disable rate limiting.
 
-### Consistent
-
+##### Consistent
 Avoid allowing excess requests.
 
-## High-Level Design
+### High-Level Design
 
 ```
                 +------------+
@@ -114,7 +104,7 @@ Flow:
 
 Where should Rate Limiter be placed?
 
-### Option 1: Client-Side Rate Limiter
+#### Option 1: Client-Side Rate Limiter
 
 ```
 Client App
@@ -148,7 +138,7 @@ Disadvantages
 - ❌ Attackers can modify the code or use tools like Postman/cURL
 - ❌ Not suitable for security enforcement
 
-### Option 2: Server-Side Rate Limiter
+#### Option 2: Server-Side Rate Limiter
 
 ```
 Client
@@ -171,7 +161,7 @@ Check limit
 Allow / Reject
 ```
 
-How it works
+**How it works**
 
 Every request reaches the server first.
 
@@ -183,28 +173,30 @@ The server checks:
 
 before processing.
 
-Advantages
+**Advantages**
 - ✅ Cannot be bypassed
 - ✅ Full control
 - ✅ Works for all clients
 - ✅ Accurate tracking
 
-Disadvantages
+**Disadvantages**
 - ❌ Every request still reaches your server
 - ❌ During attacks, the server spends resources handling requests
 - ❌ Can become expensive at large scale
 
-Example
+**Example**
 
+```
 100,000 requests arrive
 
 Server receives all 100,000
         |
 Rate limiter blocks 99,000
+```
 
 The protection works, but your server still handled those requests.
 
-### Option 3: API Gateway Rate Limiter (Industry Standard)
+#### Option 3: API Gateway Rate Limiter (Industry Standard)
 
 ```
 Client
@@ -237,20 +229,22 @@ Allowed? ---- No --> 429
 Backend
 ```
 
-Advantages
+**Advantages**
 - ✅ Stops abuse before backend is touched
 - ✅ Protects all services centrally
 - ✅ Easier to manage
 - ✅ Highly scalable
 - ✅ Works across multiple microservices
 
-Disadvantages
+**Disadvantages**
 - ❌ Extra infrastructure
 - ❌ Gateway can become a bottleneck if poorly designed
 - ❌ More operational complexity
 
-Example
+**Example**
 
+
+```
 1,000,000 requests
 
 Gateway receives them
@@ -258,8 +252,10 @@ Gateway receives them
 Blocks 950,000
       |
 Only 50,000 reach backend
+```
 
-## What Large Companies Usually Do
+
+#### What Large Companies Usually Do
 
 Companies such as Netflix, Uber, and Stripe typically use multiple layers:
 
@@ -279,18 +275,18 @@ Service
 
 This is called defense in depth.
 
-## Core Algorithms
+### Core Algorithms
 
-### A. Fixed Window Counter
+##### A. Fixed Window Counter
 
-Example:
+**Example:**
 - Limit = 100 req/min
 - Window: 12:00 - 12:01
 - Store: User A = 97
 - Request arrives: Count++
 - At minute boundary: Counter reset
 
-Example:
+**Example:**
 - 12:00:50 -> 100 requests
 - 12:00:59 -> limit reached
 - At 12:01:00 counter resets.
@@ -303,7 +299,7 @@ Complexity: O(1)
 
 Very simple.
 
-### B. Sliding Window Log
+##### B. Sliding Window Log
 
 Store every request timestamp.
 
@@ -321,20 +317,20 @@ Request at 70 sec:
 
 If count exceeds limit → reject.
 
-Advantages:
+**Advantages:**
 - Accurate.
 
-Disadvantages:
+**Disadvantages:**
 - High memory usage.
 - Millions of timestamps.
 
-### C. Sliding Window Counter
+##### C. Sliding Window Counter
 
 Hybrid approach.
 
 Store counters for small buckets.
 
-Example:
+**Example:**
 - Minute divided into 10 sec buckets
 - Bucket1 = 20
 - Bucket2 = 30
@@ -342,31 +338,31 @@ Example:
 
 Estimate current rate.
 
-Pros:
+**Pros:**
 - Less memory
 - Fairly accurate
 
-Cons:
+**Cons:**
 - Slight approximation
 
-### D. Token Bucket (Most Popular)
+##### D. Token Bucket (Most Popular)
 
 Used in many production systems.
 
-Idea:
+**Idea:**
 - Bucket contains tokens.
 - Capacity = 100
 - Refill = 10/sec
 - Request consumes token.
 
-Example:
+**Example:**
 - Tokens = 100
 - Request: Consume 1 token
 - Now: 99
 - After 1 sec: 109
 - Cap at: 100
 
-Pros:
+**Pros:**
 - Allows short bursts.
 - 100 requests instantly then controlled.
 
@@ -374,25 +370,25 @@ Complexity: O(1)
 
 Excellent choice.
 
-### E. Leaky Bucket
+##### E. Leaky Bucket
 
 Imagine bucket with hole.
 
-Incoming:
+**Incoming:**
 - 100 requests/sec
 
-Outgoing:
+**Outgoing:**
 - 10 requests/sec
 
 Overflow requests dropped.
 
-Pros:
+**Pros:**
 - Smooth traffic.
 
-Cons:
+**Cons:**
 - Less burst-friendly.
 
-## Database Design
+#### Database Design
 
 For distributed systems we typically use Redis.
 
@@ -411,7 +407,7 @@ INCR userA
 
 Redis automatically increments the value.
 
-### Race Condition Problem
+##### Race Condition Problem
 
 **Scenario:**
 - Current count: **99**
@@ -430,7 +426,7 @@ Redis automatically increments the value.
 - Actual total: **101 requests happened**
 - ❌ Limit violated!
 
-### How Redis Solves It
+#### How Redis Solves It
 
 Redis executes commands **sequentially** (atomic operations).
 
@@ -444,7 +440,7 @@ Result:
 - Request rejected
 - ✅ Only one request crosses the boundary
 
-### Is Redis a Bottleneck?
+#### Is Redis a Bottleneck?
 
 **Single Redis becomes a bottleneck:**
 
@@ -457,7 +453,7 @@ RL4
 Redis (overloaded)
 ```
 
-⚠️ Problems:
+⚠️**Problems:**
 - Eventually Redis becomes overloaded
 - Single point of failure
 - Scaling bottleneck
@@ -480,9 +476,9 @@ Redis (overloaded)
   - `user456` → Shard2
 - ✅ Load gets distributed
 
-## Distributed Rate Limiter
+### Distributed Rate Limiter
 
-### Single Rate Limiter Server
+#### Single Rate Limiter Server
 
 Suppose we have only one rate limiter server.
 
