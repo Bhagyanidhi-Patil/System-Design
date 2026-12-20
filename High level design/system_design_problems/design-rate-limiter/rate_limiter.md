@@ -209,10 +209,8 @@ Rate Limiter
 Backend Services
 ```
 
-How it works
-
+**How it works**
 The gateway sits in front of all backend services.
-
 Requests are checked before reaching your application.
 
 ```
@@ -242,7 +240,6 @@ Backend
 - ❌ More operational complexity
 
 **Example**
-
 
 ```
 1,000,000 requests
@@ -277,133 +274,243 @@ This is called defense in depth.
 
 ### Core Algorithms
 
-##### A. Fixed Window Counter
+##### **1. Fixed Window Counter**
 
-**Example:**
-- Limit = 100 req/min
-- Window: 12:00 - 12:01
-- Store: User A = 97
-- Request arrives: Count++
-- At minute boundary: Counter reset
-
-**Example:**
-- 12:00:50 -> 100 requests
-- 12:00:59 -> limit reached
-- At 12:01:00 counter resets.
-- User can send 100 more requests
-- Result: 200 requests in 10 seconds
-
-Problem: burst traffic.
-
-Complexity: O(1)
-
-Very simple.
-
-##### B. Sliding Window Log
-
-Store every request timestamp.
+**Allow 5 requests per minute.**
+The algorithm divides time into fixed windows.
 
 Example:
-- 10
-- 20
-- 25
-- 30
-- 45
 
-Request at 70 sec:
-- Remove timestamps older than 70 - 60 = 10
-- Keep: 20, 25, 30, 45
-- Count timestamps.
+|Time|Requests allowed|
+|---|---|
+|10:00–10:01|5|
+|10:01–10:02|5|
+|10:02–10:03|5|
 
-If count exceeds limit → reject.
+How it works:
+1. Start a counter at 0.
+2. Every request increases the counter.
+3. If counter is less than or equal to 5, allow it.
+4. If counter exceeds 5, reject it.
+5. When the next minute starts, reset the counter.
 
-**Advantages:**
-- Accurate.
+**Problem:** At the boundary, a user can make 5 requests at 10:00:59 and another 5 at 10:01:00.
 
-**Disadvantages:**
-- High memory usage.
-- Millions of timestamps.
+That's 10 requests almost instantly!
 
-##### C. Sliding Window Counter
+##### **2. Sliding Window Log**
 
-Hybrid approach.
+This algorithm remembers the exact time of every request.
+Example: Allow 5 requests in any 60-second period.
 
-Store counters for small buckets.
+How it works:
+1. Store the timestamp of each request.
+2. When a new request comes, remove timestamps older than 60 seconds.
+3. Count the remaining timestamps.
+4. If fewer than 5 exist, allow the request.
+5. Otherwise, reject it.
 
+**Advantage:** Very accurate.
+
+**Disadvantage:** Uses more memory because it stores timestamps.
+
+##### **3. Sliding Window Counter**
+
+This is an improved version of Fixed Window Counter.
+
+Instead of tracking every request timestamp, it combines:
+- Previous window's request count.
+- Current window's request count.
+- How much of the previous window overlaps the current rolling period.
+
+It calculates an approximate request count for the last 60 seconds.
+
+Suppose an API has this rule:
+
+**A user can make only 10 requests in any 1-minute period.**
+
+Imagine requests coming in:
+- 10:00–10:01 → 8 requests
+- 10:01–10:02 → 6 requests
+
+Now it's 10:01:30, and a new request arrives.
+
+We need to know how many requests happened in the last 60 seconds (10:00:30 to 10:01:30).
+
+But we don't store every request timestamp. Instead, we use a clever calculation.
+
+**Advantage:** More accurate than Fixed Window and uses less memory than Sliding Window Log.
+
+##### **4. Token Bucket Algorithm**
+
+Imagine a bucket containing tokens.
+
+Rules:
+- Bucket can hold maximum 10 tokens.
+- Every second, 2 new tokens are added.
+- Each API request consumes 1 token.
+    
+How it works:
+1. A request arrives.
+2. Check whether a token is available.
+3. If available, consume one token and allow the request.
+4. If no token is available, reject the request.
+5. Tokens continuously refill over time.
+    
 **Example:**
-- Minute divided into 10 sec buckets
-- Bucket1 = 20
-- Bucket2 = 30
-- Bucket3 = 15
 
-Estimate current rate.
+If the bucket has 10 tokens, a user can make 10 requests immediately.
 
-**Pros:**
-- Less memory
-- Fairly accurate
+After that, they get 2 new requests per second.
 
-**Cons:**
-- Slight approximation
+**Advantage:** Allows sudden bursts of requests while controlling average traffic.
 
-##### D. Token Bucket (Most Popular)
+##### **5. Leaky Bucket Algorithm**
 
-Used in many production systems.
+Imagine you have a server that can process **2 requests per second**.
 
-**Idea:**
-- Bucket contains tokens.
-- Capacity = 100
-- Refill = 10/sec
-- Request consumes token.
+But suddenly, a user sends 10 requests.
 
-**Example:**
-- Tokens = 100
-- Request: Consume 1 token
-- Now: 99
-- After 1 sec: 109
-- Cap at: 100
+What happens?
 
-**Pros:**
-- Allows short bursts.
-- 100 requests instantly then controlled.
+Instead of processing all 10 requests immediately:
+1. Put incoming requests into a queue (bucket).
+2. Process only 2 requests every second.
+3. Keep the remaining requests waiting in the queue.
+4. If the queue becomes full, reject new requests.
 
-Complexity: O(1)
+Suppose:
+- Bucket capacity = 5 requests.
+- Processing speed = 2 requests per second.
+- Incoming requests = 8.
 
-Excellent choice.
+Initially, 8 requests arrive.
 
-##### E. Leaky Bucket
+|Step|Queue size|Action|
+|---|---|---|
+|Requests arrive|5|5 accepted, 3 rejected|
+|After 1 second|3|Process 2|
+|After 2 seconds|1|Process 2|
+|After 3 seconds|0|Process 1|
 
-Imagine bucket with hole.
+**Notice something important:**
+Even though 5 requests arrived together, the server processed them slowly and steadily.
 
-**Incoming:**
-- 100 requests/sec
+### Flow chart for rate limiter 
 
-**Outgoing:**
-- 10 requests/sec
+The rate-limiting logic runs inside the API Gateway. Depending on whether we apply rate limits per user, per API, or per IP address, we need to maintain/store request counts per user or per IP in the database . We store these counters in Redis so that all API Gateway instances can access and update the same data.
 
-Overflow requests dropped.
 
-**Pros:**
-- Smooth traffic.
+```
+                    Clients
+                       |
+                       v
+                 Load Balancer
+                       |
+        +--------------+--------------+
+        |                             |
+        v                             v
+    Gateway 1                    Gateway 2
+        |                             |
+        v                             v
+     RL-1                          RL-2
+        |                             |
+        +------------+----------------+
+                     |
+                     v
+              Redis Cluster
+          +--------+--------+
+          |        |        |
+          v        v        v
+      Shard1   Shard2   Shard3
 
-**Cons:**
-- Less burst-friendly.
+                     |
+                     v
+                Backend APIs
+```
+
+ **1. RL-1 and RL-2 (Rate Limiter)**
+
+RL-1 and RL-2 are the rate-limiting logic running inside different API Gateways.
+
+Their job is to decide:
+- Should this request be allowed?
+- Has this user exceeded the request limit?
+    
+For example:
+- RL-1 receives a request from User A.
+- RL-2 receives another request from User A.
+Both need to check User A's request count.
+
+**RL-1 and RL-2 execute the same rate-limiting logic but run independently.**
+
+**2. Redis Cluster**
+
+Redis Cluster is a collection of Redis servers working together.
+
+Its job is to:
+- Store rate-limit counters.
+- Distribute data across servers.
+- Provide scalability.
+- Support availability through replication and failover.
+
+Think of it as a group of Redis servers working as one logical database.
+
+ **3. Redis Shards**
+
+A shard is an individual partition of the data inside the Redis Cluster.
+
+Imagine you have 3 shards:
+
+Instead of storing all user counters on one Redis server, data is distributed across multiple shards.
+
+For example:
+
+```
+User A → Shard 1
+User B → Shard 2
+User C → Shard 3
+```
+
+Redis Cluster uses hash slots to decide which shard owns a particular key.
+
 
 #### Database Design
 
-For distributed systems we typically use Redis.
+**A Rate Limiter is an algorithm/feature, whereas Redis is a tool (database) that can help implement it.**
+You can implement rate limiting using Redis.
 
-Why Redis?
+**Redis is a separate server/service that your application servers communicate with. Rate limiter is the logic implemented using Redis.**
+
+
+#### **Why do we use Redis for Rate Limiting?**
+
+Imagine you have an application running on 3 servers.
+
+Suppose the user is allowed 10 API requests per minute.
+
+The problem:
+- Request 1 goes to Server 1.
+- Request 2 goes to Server 2.
+- Request 3 goes to Server 3.
+    
+If each server maintains its own counter, each might allow 10 requests.
+That means the user could make 30 requests instead of 10!
+
+**Solution: Use Redis as a shared counter.**
+All 3 servers access the same Redis counter.
+
+**Why Redis?**
 
 Redis is:
-- In-memory (very fast)
+- In-memory (very fast). Redis is fast mainly because **it stores and processes most data in memory (RAM) instead of reading from disk like traditional databases.**
 - Supports millions of operations/sec
 - Atomic operations
 - TTL support
 - Easy clustering
 
 A rate limit check usually becomes:
-
-INCR userA
+INCR user A
 
 Redis automatically increments the value.
 
@@ -428,6 +535,7 @@ Redis automatically increments the value.
 
 #### How Redis Solves It
 
+**Redis supports atomic operations.** This is one of the main reasons Redis is popular for implementing rate limiters.
 Redis executes commands **sequentially** (atomic operations).
 
 **Command:** `INCR userA`
@@ -493,11 +601,11 @@ Backend
 
 Limit:
 
-User A → 100 requests/minute
+`User A → 100 requests/minute`
 
 The rate limiter maintains:
 
-UserA = 75
+User A = 75
 
 Every request goes through the same server, so counting is easy.
 
@@ -538,6 +646,8 @@ User A sends 110 requests:
 
 **Architecture: Single Source of Truth**
 
+RL1 and RL2 mean **Rate Limiter instances (Rate Limiter 1 and Rate Limiter 2).**
+
 ```
         Load Balancer
              |
@@ -547,14 +657,20 @@ User A sends 110 requests:
       \             /
        \           /
         +---+---+
-        |  Redis |
+        |  Redis|
         +-------+
 ```
+
+Imagine 2 application servers:
+- **RL1:** Rate limiter running on Application Server 1.
+- **RL2:** Rate limiter running on Application Server 2.
+- **Redis:** Shared storage for request counters.
+
 
 **Request Flow:**
 
 **Request 1 hits RL1:**
-- UserA current count in Redis: `90`
+- User A current count in Redis: `90`
 - RL1 increments: `90 → 91`
 - Check: `91 < 100` ✓ Allow
 
@@ -568,9 +684,16 @@ User A sends 110 requests:
 - ✅ Single source of truth (Redis)
 - ✅ Consistent regardless of which server receives the request
 
-## API Design
+**Remember:**
+- RL1 and RL2 = Rate limiter logic on different application servers.
+- Redis = Shared counter storage.
+- Load Balancer = Distributes incoming requests.
+This is called **Distributed Rate Limiting**.
 
-### Successful Request
+
+### API Design
+
+##### Successful Request
 
 **Request:**
 ```
@@ -584,7 +707,7 @@ GET /api/orders
 }
 ```
 
-### Rate Limit Exceeded
+##### Rate Limit Exceeded
 
 **Response Status:** `429 Too Many Requests`
 
@@ -601,7 +724,7 @@ X-RateLimit-Remaining: 12
 Retry-After: 45
 ```
 
-## Scaling to Millions of Users
+#### Scaling to Millions of Users
 
 **Architecture:**
 
@@ -621,115 +744,22 @@ Retry-After: 45
 - `user2` → Shard2
 - Sharding by: `hash(userId) % N`
 
-## Handling Redis Failure
+#### Handling Redis Failure
 
 **Problem:** Redis goes down
 
 **Options:**
 
-### Fail Open
+ Fail Open
 - **Strategy:** Allow traffic
 - **Trade-off:**
   - ✅ Availability: **HIGH**
   - ❌ Security: **LOW**
 
-### Fail Closed
+ Fail Closed
 - **Strategy:** Block traffic
 - **Trade-off:**
   - ❌ Availability: **LOW**
   - ✅ Security: **HIGH**
 
 ---
-
-### Flow chart for rate limiter 
-```
-                    Clients
-                       |
-                       v
-                 Load Balancer
-                       |
-        +--------------+--------------+
-        |                             |
-        v                             v
-    Gateway 1                    Gateway 2
-        |                             |
-        v                             v
-     RL-1                          RL-2
-        |                             |
-        +------------+----------------+
-                     |
-                     v
-              Redis Cluster
-          +--------+--------+
-          |        |        |
-          v        v        v
-      Shard1   Shard2   Shard3
-
-                     |
-                     v
-                Backend APIs
-```
-
-### Why Multiple Rate Limiter Instances?
-
-**Scenario:**
-- Traffic: **1 million requests/sec**
-- One rate limiter cannot handle all requests
-
-**Solution: Scale Horizontally**
-
-```
-RL1
-RL2
-RL3
-RL4
-...
-```
-
-**Key Design:**
-- Each instance is **stateless** (no local counters)
-- All instances store counters in **Redis**
-- Load balanced distribution of requests
-
-### Why Multiple Redis Shards?
-
-**Scenario:**
-- 100 million users
-- All counters in one Redis server
-
-**Single Redis Becomes:**
-```
-user1 → Redis
-user2 → Redis
-user3 → Redis
-   .
-   .
-   .
-```
-
-**Bottlenecks:**
-- ❌ CPU bottleneck
-- ❌ Memory bottleneck
-- ❌ Network bottleneck
-
-**Solution: Redis Cluster (Sharding)**
-
-```
-Shard1  Shard2  Shard3  Shard4
-```
-
-✅ Load distributed across shards
-
-### How Does a Rate Limiter Find the Correct Shard?
-
-Using consistent hashing or Redis Cluster routing.
-
-**Example:**
-
-**user123**
-- Hash: `hash(user123) % 4 = 2`
-- Store in: **Shard2**
-
-**user456**
-- Hash: `hash(user456) % 4 = 1`
-- Store in: **Shard1**
