@@ -12,6 +12,12 @@ If the limit is exceeded:
 - Delay request
 - Queue request
 
+
+When an interviewer asks you to **Design a Rate Limiter**, they generally expect you to design two major things:
+1. **Rate Limiting Logic:** Choose and implement an algorithm such as Token Bucket, Leaky Bucket, or Sliding Window.
+    
+2. **Storage Layer:** Decide where and how to store request counts, timestamps, tokens, etc. Redis is a common choice.
+
 ### Why Do We Need Rate Limiting?
 
 #### Protect Servers
@@ -102,101 +108,99 @@ Flow:
 
 ## Key Design Decision
 
-Where should Rate Limiter be placed?
+**Where should Rate Limiter be placed?**
 
-#### Option 1: Client-Side Rate Limiter
+meaning, **Where should we implement the rate-limiting logic?**
 
-```
-Client App
-    |
-Rate Limiter
-    |
-Server
-```
+**OPTION 1 : Client-side Rate Limiting**
 
-How it works
+Here, rate-limiting logic is implemented inside the client application itself (browser/mobile app).
 
-The rate-limiting logic runs inside the mobile app, browser, or SDK.
-The rate limiter runs inside the client application itself.
+For example, imagine you have a mobile application.
 
-Example:
+How it works:
+1. User clicks Login.
+2. Client checks its local request counter.
+3. If fewer than 5 requests have been made, it sends the request to the backend.
+4. If the limit is reached, it blocks the request on the client itself.
+    
+**Important:** The request never reaches the server when the client blocks it.
 
-```js
-if (requestsInLastMinute > 100) {
-    blockRequest();
-}
-```
+Problem: A user can bypass this restriction by modifying the application or directly calling the API using Postman or another HTTP client.
 
-Advantages
-- ✅ Reduces accidental excessive requests
-- ✅ Saves network traffic
-- ✅ Improves user experience by preventing obvious spam
+So client-side rate limiting is not reliable for security.
 
-Disadvantages
-- ❌ User controls the client
-- ❌ Can be bypassed easily
-- ❌ Attackers can modify the code or use tools like Postman/cURL
-- ❌ Not suitable for security enforcement
 
-#### Option 2: Server-Side Rate Limiter
+**Option 2: Server-Side Rate Limiter**
+
+Here, rate-limiting logic is implemented inside your backend application (backend application runs on server so we say server side).
+
+**The request reaches the server first, and then the rate limiter checks whether it should be processed.**
+
+How it works:
+
+1. Client sends a request.
+2. Request reaches your backend server.
+3. Rate limiter middleware executes before business logic.
+4. Middleware checks Redis for the user's request count.
+5. If the user is within the limit, the request moves to business logic.
+6. Otherwise, the server returns HTTP 429.
+
+For example:
 
 ```
 Client
-   |
-   v
-Server
-   |
-Rate Limiter Check
+  |
+  v
+Backend Server
+  |
+  v
+Rate Limiter Middleware
+  |
+  |---- Redis: Check user count
+  |
+  |---- Allowed? 
+           |
+       Yes | No
+           |  \
+           v   v
+      Business  HTTP 429
+       Logic    Rejected
 ```
 
-or logically:
+**Why use this?**
+Suppose you have 3 backend services:
+- User Service
+- Payment Service
+- Order Service
+    
+You can implement rate-limiting middleware inside each service.
 
-```
-Request
-   |
-Server receives request
-   |
-Check limit
-   |
-Allow / Reject
-```
+**For example:**
+- Payment Service: 5 payment requests per minute.
+- User Service: 100 profile requests per minute.
+- Order Service: 20 order requests per minute.
+    
+This is useful when different services need different rate-limiting rules.
 
-**How it works**
+**It has one drawback 
 
-Every request reaches the server first.
+Suppose your backend server can comfortably handle 1,000 requests per second.
+During sale or high season you get 10000 request per second. 
 
-The server checks:
-- IP address
-- User ID
-- API key
-- Session
+The problem is that all 10,000 requests have already reached your backend server.
 
-before processing.
+Even though 9,000 requests will be rejected, the server still spends resources on:
+- Receiving network connections.
+- Parsing HTTP requests and headers.
+- Running rate-limiter middleware.
+- Communicating with Redis, if used.
+If too many requests arrive, the server itself might become overloaded before it can reject them.
 
-**Advantages**
-- ✅ Cannot be bypassed
-- ✅ Full control
-- ✅ Works for all clients
-- ✅ Accurate tracking
 
-**Disadvantages**
-- ❌ Every request still reaches your server
-- ❌ During attacks, the server spends resources handling requests
-- ❌ Can become expensive at large scale
-
-**Example**
-
-```
-100,000 requests arrive
-
-Server receives all 100,000
-        |
-Rate limiter blocks 99,000
-```
-
-The protection works, but your server still handled those requests.
-
-#### Option 3: API Gateway Rate Limiter (Industry Standard)
+ **Option 3: API Gateway Rate Limiter (Industry Standard)**
+ 
+An API Gateway is the entry point for requests coming from clients.
 
 ```
 Client
@@ -211,7 +215,7 @@ Backend Services
 
 **How it works**
 The gateway sits in front of all backend services.
-Requests are checked before reaching your application.
+Requests are checked before reaching your backend application (server).
 
 ```
 Request
@@ -227,29 +231,13 @@ Allowed? ---- No --> 429
 Backend
 ```
 
-**Advantages**
-- ✅ Stops abuse before backend is touched
-- ✅ Protects all services centrally
-- ✅ Easier to manage
-- ✅ Highly scalable
-- ✅ Works across multiple microservices
-
-**Disadvantages**
-- ❌ Extra infrastructure
-- ❌ Gateway can become a bottleneck if poorly designed
-- ❌ More operational complexity
-
-**Example**
-
-```
-1,000,000 requests
-
-Gateway receives them
-      |
-Blocks 950,000
-      |
-Only 50,000 reach backend
-```
+How it works:
+1. Client sends a request.
+2. Request reaches API Gateway.
+3. API Gateway invokes its rate-limiting logic.
+4. Rate limiter checks Redis.
+5. If allowed, Gateway forwards the request to the appropriate backend service.
+6. If rejected, Gateway directly returns HTTP 429.
 
 
 #### What Large Companies Usually Do
@@ -273,6 +261,8 @@ Service
 This is called defense in depth.
 
 ### Core Algorithms
+
+In real-world production systems, **Token Bucket is one of the most commonly used rate-limiting algorithms.** Sliding Window Counter is also popular.
 
 ##### **1. Fixed Window Counter**
 
