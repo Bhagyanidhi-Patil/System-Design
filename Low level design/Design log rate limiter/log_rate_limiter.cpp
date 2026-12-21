@@ -1,6 +1,7 @@
 #include <iostream>
 #include <unordered_map>
 #include <string>
+#include <mutex>
 using namespace std;
 
 enum Loglevel{
@@ -14,6 +15,7 @@ class LoggerRateLimiter{
 private:
     unordered_map<string,int>mTime;
     int timeWindow;
+    mutex mtx;
 
     //helper : create composite key
     string makeKey(Loglevel level,const string& message)const{
@@ -23,6 +25,7 @@ public:
     LoggerRateLimiter(int window):timeWindow(window){}
 
     bool shouldPrintMessage(int timestamp,Loglevel level,const string& message){
+        lock_guard<mutex>lock(mtx);
         string key = makeKey(level,message);
 
         if(mTime.find(key)==mTime.end() || timestamp - mTime[key]>=timeWindow){
