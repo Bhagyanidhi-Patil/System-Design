@@ -19,16 +19,6 @@ private:
     string makeKey(Loglevel level,const string& message)const{
         return to_string(level)+"|"+message;
     }
-
-    string levelToString(Loglevel level)const{
-        switch(level){
-            case INFO: return "INFO";
-            case DEBUG: return "DEBUG";
-            case WARN: return "WARN";
-            case ERROR: return "ERROR";
-            default: return "UNKOWN";
-        }
-    }
 public:
     LoggerRateLimiter(int window):timeWindow(window){}
 
@@ -38,7 +28,7 @@ public:
         if(mTime.find(key)==mTime.end() || timestamp - mTime[key]>=timeWindow){
             mTime[key] = timestamp;
 
-                cout << "[" << timestamp << "] "<<levelToString(level)<< ": "<< message << endl;
+                cout << "[" << timestamp << "] "<<to_string(level)<< ": "<< message << endl;
 
                 return true;
         }
