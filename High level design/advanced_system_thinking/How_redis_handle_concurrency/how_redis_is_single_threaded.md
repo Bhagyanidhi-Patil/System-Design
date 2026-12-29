@@ -23,21 +23,28 @@ Imagine you want to read a user's request counter.
     
 RAM access is much faster than SSD or HDD access.
 
- **2. Redis uses efficient data structures**
+ **2. Redis uses highly optimized data structures**
 
+Redis uses highly optimized data structures to store key-value pair. 
 Redis supports data structures such as:
 - Strings
 - Lists
 - Sets
 - Hashes
 - Sorted sets
+- Streams
 These are optimized for fast operations.
 
- **3. Efficient command processing**
+ **3. Redis is single threaded**
+
+Another main reason Redis is faster because it is single threaded. 
+Due to this it has **no locking , no context switching, no extra thread overhead. 
+
+ **4. Efficient command processing**
 
 Redis uses an event-driven architecture and processes commands efficiently, avoiding much of the overhead associated with handling many concurrent operations.
 
- **4. No need to access disk for every request**
+ **5. No need to access disk for every request**
 
 Redis can keep frequently accessed data in RAM.
 
