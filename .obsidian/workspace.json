@@ -4,16 +4,16 @@
     "type": "split",
     "children": [
       {
-        "id": "1df83b95b6f06c85",
+        "id": "3de463f331d01ef4",
         "type": "tabs",
         "children": [
           {
-            "id": "57b096c856104773",
+            "id": "9d93f6df3454e40c",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_is_single_threaded.md",
+                "file": "High level design/advanced_system_thinking/scale-from-zero-to-million-users/CDN.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,10 +21,28 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "how_redis_is_single_threaded"
+              "title": "CDN"
+            }
+          },
+          {
+            "id": "5df7c8708caa3e5c",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "High level design/quick-notes/caching-strategies.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "caching-strategies"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -86,7 +104,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "af0d432819791681",
@@ -190,11 +209,12 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "57b096c856104773",
+  "active": "5df7c8708caa3e5c",
   "lastOpenFiles": [
+    "High level design/advanced_system_thinking/scale-from-zero-to-million-users/CDN.md",
+    "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_is_single_threaded.md",
     "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_handle_concurrency.md",
     "High level design/advanced_system_thinking/what_happens_if_Redis_goes_down.md",
-    "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_is_single_threaded.md",
     "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
     "High level design/system_design_problems/design-url-shortner/url shortener design.md",
     "Untitled.canvas",
