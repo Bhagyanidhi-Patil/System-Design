@@ -8,12 +8,12 @@
         "type": "tabs",
         "children": [
           {
-            "id": "9d93f6df3454e40c",
+            "id": "2d82c6fe3792bbae",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "High level design/advanced_system_thinking/scale-from-zero-to-million-users/CDN.md",
+                "file": "High level design/quick-notes/cdn.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,28 +21,10 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CDN"
-            }
-          },
-          {
-            "id": "5df7c8708caa3e5c",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "High level design/quick-notes/caching-strategies.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "caching-strategies"
+              "title": "cdn"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -209,9 +191,11 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "5df7c8708caa3e5c",
+  "active": "2d82c6fe3792bbae",
   "lastOpenFiles": [
     "High level design/advanced_system_thinking/scale-from-zero-to-million-users/CDN.md",
+    "High level design/quick-notes/cdn.md",
+    "High level design/quick-notes/caching-strategies.md",
     "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_is_single_threaded.md",
     "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_handle_concurrency.md",
     "High level design/advanced_system_thinking/what_happens_if_Redis_goes_down.md",

@@ -1,4 +1,4 @@
-# CDN (Content Delivery Network)
+# CDN - (Content Delivery Network)
 
 A CDN is a globally distributed network of servers that delivers content to users from the nearest location instead of the main server.
 
@@ -7,16 +7,18 @@ It helps websites/apps become:
 - more scalable
 - more reliable
 
+Instead of sending request every time to the one place (the main server), a CDN puts copies of your website's stuff (like images, videos, and code) on many computers around the world.  
+So when someone visits, they get the content from the closest computer — which makes it load faster.
+
 ---
 
-# Simple Analogy
+### Simple Analogy
 
 Imagine:
-
 - Your main server is in the US
 - A user opens your app from India
 
-## Without CDN
+##### Without CDN
 
 ```text
 India User → US Server → Response
@@ -24,7 +26,7 @@ India User → US Server → Response
 
 This is slow because data travels very far.
 
-## With CDN
+##### With CDN
 
 ```text
 India User → India CDN Edge Server → Response
@@ -34,10 +36,9 @@ Much faster.
 
 ---
 
-# What Does CDN Store?
+### What Does CDN Store?
 
 Usually:
-
 - images
 - videos
 - CSS
@@ -46,76 +47,177 @@ Usually:
 - static assets
 
 Modern CDNs can also cache:
-
 - API responses
 - HTML pages
 - dynamic content
 
 ---
 
-# How CDN Works
+### How CDN Works
 
-## Step 1
+There are three important components:
+1. **Origin Server:** Your actual application server where original content is stored.
+2. **Edge Server:** CDN server geographically closer to the user.
+3. **Cache:** Stores copies of frequently requested content.
 
-User requests an image:
+**A CDN has its own cache at its edge locations (PoPs) - Points of Presence.**
 
-```text
-example.com/logo.png
+Some CDNs use:
+- **Edge PoP:** Closest to the user.
+- **Regional cache / parent cache:** Shared cache serving multiple edge locations.
+- **Origin shield:** An additional cache layer protecting the origin from too many requests.
+- **Origin server:** The original source of content.
+
+#### **Request flow**
+
+**Imagine:**
+- User is in Bengaluru.
+- Nearest CDN edge server is in Bengaluru.
+- Regional CDN cache is in Mumbai.
+- Origin server is in the USA.
+
+**Scenario 1: Cache Hit**
+
+1. User requests image.jpg.
+2. Bengaluru CDN checks its local cache.
+3. Image is available.
+4. CDN returns the image.
+
+No origin request needed
+
+**Scenario 2: Cache Miss**
+
+There are two common architectures.
+
+***Architecture A: Direct origin fetch**
+
+```
+User (Bengaluru)
+       |
+       v
+CDN Edge (Bengaluru)
+       |
+       | Cache MISS
+       v
+Origin Server (USA)
+       |
+       v
+CDN Edge caches response
+       |
+       v
+User
 ```
 
----
 
-## Step 2
+***Architecture B: Hierarchical CDN caching**
 
-Request goes to nearest CDN edge server.
-
-Example:
-
-- Bangalore edge server
-- Singapore edge server
-- London edge server
-
----
-
-## Step 3
-
-If CDN already has the file:
-→ return immediately.
-
-This is called:
-Cache Hit
-
-Fast response.
-
----
-
-## Step 4
-
-If CDN does not have the file:
-→ fetch from origin server.
-
-This is called:
-Cache Miss
-
-Then CDN stores it for future users.
-
----
-
-# Architecture
-
-```text
-                Origin Server
-                      │
-         ┌────────────┼────────────┐
-         │            │            │
-     CDN India    CDN Europe   CDN US
-         │            │            │
-      Users        Users        Users
+```
+User (Bengaluru)
+       |
+       v
+CDN Edge (Bengaluru)
+       |
+       | Cache MISS
+       v
+Regional CDN Cache (Mumbai)
+       |
+       | Cache MISS
+       v
+Origin Server (USA)
+       |
+       v
+Regional Cache
+       |
+       v
+Edge Cache
+       |
+       v
+User
 ```
 
----
 
-# Common CDN Providers
+In Architecture B, the regional cache is checked before reaching the origin.
+
+---
+### Architecture
+
+```text
+                 +------------------+
+                 |   User / Client  |
+                 +------------------+
+                          |
+                          v
+                 +------------------+
+                 |   DNS Resolution |
+                 +------------------+
+                          |
+                          v
+                 +------------------+
+                 |  CDN Edge Server |
+                 |   (Local Cache)  |
+                 +------------------+
+                          |
+                          v
+                 +------------------+
+                 |   Cache Hit ?    |
+                 +------------------+
+                    /          \
+                  YES           NO
+                   |             |
+                   v             v
+            +-------------+  +------------------+
+            | Return Data |  |  Regional Cache  |
+            | to User     |  +------------------+
+            +-------------+          |
+                   |                 v
+                   |         +------------------+
+                   |         |   Cache Hit ?    |
+                   |         +------------------+
+                   |            /         \
+                   |          YES          NO
+                   |           |            |
+                   |           v            v
+                   |    +-------------+  +------------------+
+                   |    | Return Data |  |  Origin Shield    |
+                   |    +-------------+  +------------------+
+                   |                         |
+                   |                         v
+                   |                  +------------------+
+                   |                  |   Cache Hit ?    |
+                   |                  +------------------+
+                   |                    /          \
+                   |                  YES           NO
+                   |                   |             |
+                   |                   v             v
+                   |             +-----------+  +----------------+
+                   |             | Return    |  | Origin Server  |
+                   |             | Data      |  +----------------+
+                   |             +-----------+          |
+                   |                                    v
+                   |                             Fetch Original
+                   |                                Content
+                   |                                    |
+                   |                                    v
+                   |                             Cache at Origin
+                   |                                Shield
+                   |                                    |
+                   |                                    v
+                   |                             Regional Cache
+                   |                                    |
+                   |                                    v
+                   |                               Edge Cache
+                   |                                    |
+                   +------------------------------------+
+                                    |
+                                    v
+                              Return to User
+```
+              
+              
+
+
+---
+### Common CDN Providers
 
 Popular companies:
 
@@ -126,11 +228,9 @@ Popular companies:
 - Google Cloud
 
 ---
-
-# Example in Real Life
+### Example in Real Life
 
 When you open:
-
 - Netflix
 - YouTube
 - Instagram
@@ -141,18 +241,16 @@ That’s why content loads quickly worldwide.
 
 ---
 
-# Is CDN Replica of Application Server?
+### Is CDN Replica of Application Server?
 
 A CDN is not a replica of the application server.
 
-> “A CDN stores cached copies of static or frequently accessed content (HTML, CSS, JS, images, videos, cached API responses) closer to users. The content may originate from the application server, but the CDN is not a full replica of the application server because it does not contain the complete business logic or application processing capabilities.”
+> A CDN stores cached copies of static or frequently accessed content (HTML, CSS, JS, images, videos, cached API responses) closer to users. The content may originate from the application server, but the CDN is not a full replica of the application server because it does not contain the complete business logic or application processing capabilities.
 
 ---
-
-# What Application Server Does
+### What Application Server Does
 
 Application server handles:
-
 - business logic
 - authentication
 - payments
@@ -168,54 +266,30 @@ createOrder()
 ```
 
 Examples:
-
 - Node.js server
 - Spring Boot app
 - Django backend
 
 ---
-
-# What CDN Does
+### What CDN Does
 
 CDN mainly serves:
-
 - cached images
 - videos
 - JS/CSS
 - static files
+- few dynamic contents 
 - cached API responses
-
 It tries to avoid hitting the app server repeatedly.
 
 ---
 
-# Simple Analogy
+### How CDNs Handle Freshness
 
-## Application Server
-
-= Restaurant Kitchen
-
-Actually cooks food.
-
----
-
-## CDN
-
-= Nearby food delivery pickup center
-
-Stores popular prepared items for quick delivery.
-
-It does NOT cook food.
-
----
-
-# How CDNs Handle Freshness
-
+A CDN handles **freshness** by deciding how long cached content can be served without checking the origin server again.
 There are several mechanisms.
 
----
-
-# 1. TTL (Time To Live)
+#### 1. TTL (Time To Live)
 
 Most common.
 
@@ -226,13 +300,11 @@ Cache this image for 5 minutes
 ```
 
 After 5 minutes:
-
 - CDN discards old copy
 - fetches latest from origin
 
 ---
-
-# 2. Cache Invalidation / Purge
+#### 2. Cache Invalidation / Purge
 
 When data changes:
 you tell CDN:
@@ -244,14 +316,12 @@ Delete old cached version
 Then next request fetches latest version.
 
 Used heavily in:
-
 - e-commerce
 - news websites
 - social media
 
 ---
-
-# 3. Versioned Assets
+#### 3. Versioned Assets
 
 Very common trick.
 
@@ -276,8 +346,7 @@ app.js?v=123
 New filename = CDN treats it as new content.
 
 ---
-
-# 4. Revalidation
+#### 4. Revalidation
 
 CDN asks:
 
@@ -297,10 +366,9 @@ Using:
 
 ---
 
-# What is Replica Then?
+### What is Replica Then?
 
-A replica usually means:
-Another copy of the SAME system/service
+A replica usually means: Another copy of the SAME system/service
 
 Example:
 
@@ -318,6 +386,6 @@ Or:
 Primary DB
 Read Replica DB
 ```
-
+c
 Replica means:
 same functionality duplicated.
