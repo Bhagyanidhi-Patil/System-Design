@@ -79,6 +79,16 @@ else if queue is not empty it will come out of waiting.
 - ThreadPool pool(3) creates and starts the three worker threads immediately.
 - They do not start when submit() is called. They are already running inside while(true), but are blocked inside cv.wait().
 - submit() doesn't create or start threads—it simply adds work to the queue and wakes one sleeping worker to process it.
+- Each worker runs its own while(true). The three threads do not share one loop.
+    workers.emplace_back(...) starts a new thread and gives that thread this lambda as its function.
+    
+    Thread 1: while(true) { lock; wait or pop; unlock; task(); }
+    Thread 2: while(true) { lock; wait or pop; unlock; task(); }
+    Thread 3: while(true) { lock; wait or pop; unlock; task(); }
+                 \          |          /
+                  \         |         /
+                   shared queue + mutex + cv
+    we run for loop from i =0 to n so for each thread it runs in its sperate infinte loop but they all share same queue, uses same mutex and cv.
 
 
 | Instead of           | Write        |
