@@ -4,16 +4,16 @@
     "type": "split",
     "children": [
       {
-        "id": "3de463f331d01ef4",
+        "id": "4ab4a35639ad5f4a",
         "type": "tabs",
         "children": [
           {
-            "id": "2d82c6fe3792bbae",
+            "id": "fe39956b2507bc69",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "High level design/quick-notes/cdn.md",
+                "file": "High level design/system_design_problems/design-dropbox/design_dropbox.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "cdn"
+              "title": "design_dropbox"
             }
           }
         ]
@@ -191,17 +191,20 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "2d82c6fe3792bbae",
+  "active": "fe39956b2507bc69",
   "lastOpenFiles": [
-    "High level design/advanced_system_thinking/scale-from-zero-to-million-users/CDN.md",
+    "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
+    "High level design/system_design_problems/design-dropbox/design_dropbox.md",
+    "Untitled.canvas",
+    "High level design/system_design_problems/Untitled",
+    "High level design/advanced_system_thinking/how_to_handle_hot_partitions.md",
     "High level design/quick-notes/cdn.md",
+    "High level design/advanced_system_thinking/scale-from-zero-to-million-users/CDN.md",
     "High level design/quick-notes/caching-strategies.md",
     "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_is_single_threaded.md",
     "High level design/advanced_system_thinking/How_redis_handle_concurrency/how_redis_handle_concurrency.md",
     "High level design/advanced_system_thinking/what_happens_if_Redis_goes_down.md",
-    "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
     "High level design/system_design_problems/design-url-shortner/url shortener design.md",
-    "Untitled.canvas",
     "Low level design/Design common snapshot/css3.cpp",
     "Low level design/Design common snapshot/css2.cpp",
     "Low level design/Design common snapshot/common_snapshot.cpp",

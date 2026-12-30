@@ -1,32 +1,41 @@
-# Design Dropbox
+#### What is dropbox?
 
-## Problem Statement
+**Dropbox** is an online cloud storage service that lets you **save, store, access, and share files over the internet.**
+
+Think of it as an online folder where you can keep your files instead of storing everything only on your computer or mobile phone.
+
+#### Problem Statement
 
 Design a cloud file storage system similar to Google Drive or Dropbox where users can:
 
-- Upload files
-- Download files
-- Sync files across multiple devices
-- Create folders
-- Share files
-- Maintain file versions
-- Delete and restore files
-- Handle millions of users and petabytes of data
+- Upload files from their devices.
+- Download files from anywhere.
+- Organize files into folders.
+- Synchronize changes across multiple devices.
+- Share files and folders with other users.
+- Maintain file version history.
+- Recover accidentally deleted files.
 
-## Functional Requirements
+#### Functional Requirements
 
-### Must Have
-- User authentication
-- Upload files
-- Download files
-- Delete files
-- Create folders
-- Rename files
-- Share files
-- File synchronization
-- File versioning
+1. User authentication.
+2. File and folder management.
+3. File upload and download.
+4. Large-file and multipart uploads.
+5. Cross-device synchronization.
+6. File sharing and permissions.
+7. File versioning.
+8. File deletion and recovery.
 
-## Non-Functional Requirements
+**Out of scope:**
+- Real-time collaborative document editing.
+- Office document rendering.
+- Advanced AI-powered search.
+- Video streaming.
+- Billing and subscription management.
+
+#### Non-Functional Requirements
+
 - Highly Available
 - Highly Scalable
 - Durable Storage
@@ -36,39 +45,67 @@ Design a cloud file storage system similar to Google Drive or Dropbox where user
 - Fault tolerant
 - Secure
 
-## Capacity Estimation
 
-### Assumptions
+#### **Important design decision**
+
+Dropbox is primarily a storage and synchronization system.
+
+We need to distinguish two types of data:
+1. **Metadata:** File name, owner, size, parent folder, version, permissions, etc.
+2. **File content:** Actual binary data such as PDFs, images, videos, and documents.
+    
+We should not store large binary files directly inside our relational database.
+Instead:
+- Metadata goes into a database.
+- File content goes into distributed object storage.
+
+#### Capacity Estimation
+
+**Assumptions**
 - 100 Million Users
 - 20 Million Daily Active Users
-- Average storage per user: 50 GB
+- Average storage per user : 50 GB
 
-### Total Storage
+**Total Storage**
+
 ```
 100M × 50 GB = 5000 PB = 5 EB
 ```
 
-### Daily Uploads
+**Write throughput - Daily Uploads**
+
 ```
+Daily active users = 20 million
+Average upload per active user = 100 MB/day
+  
 20M users × 100 MB/day = 2 PB/day
 ```
+
+**Read throughput - Downloads**
+
+```
+Daily active users = 20 million
+Average download per active user = 200 MB/day
+
+20M users X 200 MB/day = 4PB/day
+```
+
 
 **Note:** Clearly we cannot store files in SQL. We need distributed object storage.
 
 ---
-### Why Not SQL Databases?
+#### Why Not SQL Databases?
 
-#### What SQL is Good For
+**What SQL is Good For**
 
-A SQL database (like MySQL or PostgreSQL) is designed to store **structured data**, such as:
-
+A SQL database (like MySQL or PostgreSQL) is designed to store **structured data (table rows and cols)**, such as:
 - User information
 - File names
 - Folder hierarchy
 - Permissions
 - Upload timestamps
 
-#### Example: Metadata Table
+ **Example: Metadata Table
 
 | User ID | File Name | Size | Created At |
 |---------|-----------|------|-----------|
@@ -78,7 +115,7 @@ A SQL database (like MySQL or PostgreSQL) is designed to store **structured data
 This kind of information is **small and easy** for SQL databases to manage.
 
 ---
-### The Problem: Storing Actual Files in SQL
+#### The Problem: Storing Actual Files in SQL
 
 **What happens if we store actual files in the database?**
 
@@ -96,20 +133,22 @@ This kind of information is **small and easy** for SQL databases to manage.
 100M × 50 GB = 5 EB (Exabytes)
 ```
 
-That's an **enormous amount of binary data**. SQL databases are simply **not optimized** to store petabytes or exabytes of large files.
+That's an **enormous amount of binary data**. 
+SQL databases are simply **not optimized** to store petabytes or exabytes of large files.
 
 ---
-### The Better Approach: Separation of Concerns
+#### The Better Approach: Separation of Concerns
 
-**Store metadata in SQL, files in object storage.**
+>**Store metadata in SQL, files in object storage.**
 
-#### How It Works
+##### How It Works
 
 Instead of storing the file itself, **SQL stores only metadata**:
 
-| File ID | User ID | File Name | Storage URL |
-|---------|---------|-----------|-------------|
-| 501 | 101 | photo.jpg | s3://bucket/abc123 |
+| File ID | User ID | File Name | Storage URL        |
+| ------- | ------- | --------- | ------------------ |
+| 501     | 101     | photo.jpg | s3://bucket/abc123 |
+|         |         |           |                    |
 
 The **actual file** is stored in a **distributed object storage system** such as:
 - Amazon S3
@@ -140,10 +179,13 @@ Object storage is **built specifically for storing huge files** and provides:
  (Metadata)     (Actual File)
 ```
 
-### Where does NoSQL fit?
-- NoSQL databases are not usually used to store the file itself. Instead, they may store metadata that needs to scale horizontally.
+#### Where does NoSQL fit?
+
+- NoSQL databases are **not usually used to store the file itself**. Instead, they may store metadata that needs to scale horizontally.
 
 #### When should we use SQL?
+A SQL database (like MySQL or PostgreSQL) is designed to store **structured data (table rows and cols)**
+
 Use SQL if:
 - Relationships are important (users, folders, sharing, permissions)
 - ACID transactions are required
@@ -155,58 +197,96 @@ Use SQL if:
 - User authentication
 
 #### When should we use NoSQL?
+NoSQL database doesn't store in rows and cols, **mongo DB**stores as documents, **Redis** in key-value database , **Cassandra** in wide - column db. 
 
 Use NoSQL if:
-
 - You need to scale horizontally to many servers
 - You have a massive number of reads/writes
 - Your schema changes frequently
 - You don't need complex joins
 
 **Examples:**
-
 - Social media posts
 - User activity logs
 - Session storage
 - File metadata at very large scale
 
 ---
-## High-Level Architecture
+### High-Level Architecture
 
-```mermaid
-                    Client
-          (Web/Mobile/Desktop)
+```
+                         +----------------------+
+                         |        CLIENT        |
+                         |  Web / Mobile/Desktop|
+                         +----------+-----------+
+                                    |
+                                    v
+                         +----------------------+
+                         |    LOAD BALANCER     |
+                         +----------+-----------+
+                                    |
+                                    v
+                         +----------------------+
+                         |      API GATEWAY     |
+                         | Routing / Rate Limit |
+                         +----------+-----------+
+                                    |
+              +---------------------+---------------------+
+              |                     |                     |
+              v                     v                     v
+       +-------------+      +---------------+      +---------------+
+       | AUTH SERVICE|      | METADATA      |      | UPLOAD /      |
+       | Login / JWT |      | SERVICE       |      | DOWNLOAD      |
+       +-------------+      +-------+-------+      | SERVICE       |
+                                   |               +-------+-------+
+                                   v                      |
+                            +-------------+               v
+                            | METADATA DB |        +--------------+
+                            | SQL / NoSQL |        | CHUNK SERVICE|
+                            +-------------+        | Split / Merge|
+                                                   +------+-------+
+                                                          |
+                                                          v
+                                                   +--------------+
+                                                   | OBJECT       |
+                                                   | STORAGE      |
+                                                   | File Chunks  |
+                                                   +------+-------+
+                                                          |
+                                                          v
+                                                   +--------------+
+                                                   | CDN          |
+                                                   | Fast Download|
+                                                   +--------------+
 
-                     |
-                 Load Balancer
-                     |
-          -------------------------
-          |                       |
-     API Gateway             Auth Service
-          |
-    ---------------------
-    |        |          |
-Metadata  Upload     Download
-Service   Service     Service
-    |         |          |
-    |         |          |
- Metadata DB  |      Object Storage
-              |
-         Chunk Service
-              |
-       Object Storage
-              |
-      CDN (Downloads)
 
-Sync Service
-Notification Service
-Search Service
-Version Service
+       +------------------+    +------------------------+
+       |   SYNC SERVICE   |    | NOTIFICATION SERVICE   |
+       | Device Sync      |    | Push Notifications     |
+       +--------+---------+    +-----------+------------+
+                |                          |
+                +------------+-------------+
+                             |
+                             v
+                      +-------------+
+                      | MESSAGE     |
+                      | QUEUE       |
+                      +-------------+
 
+
+       +------------------+    +------------------+
+       |  SEARCH SERVICE  |    | VERSION SERVICE  |
+       | File Search      |    | File History     |
+       +--------+---------+    +--------+---------+
+                |                       |
+                v                       v
+       +------------------+    +------------------+
+       | SEARCH INDEX     |    | METADATA DB      |
+       +------------------+    +------------------+
 ```
 
 ---
-## High level components
+#### High level components
 | **Component**            | **Responsibilities**                                                                                                                                                                                                                                     |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **API Gateway**          | • Authentication<br>• Rate limiting<br>• Request routing<br>• Logging & monitoring                                                                                                                                                                       |
@@ -220,8 +300,33 @@ Version Service
 | **Version Service**      | Maintains file version history.<br><br>Example:<br>`Resume.pdf → v1 → v2 → v3`<br>Users can restore any previous version.                                                                                                                                |
 
 ---
-## Upload Workflow
+#### 1. Upload Workflow
+
+**Upload API**
+`POST /files`
+
+Request
+
+```json
+{
+  "file_name": "presentation.pptx",
+  "file_size": 52428800,
+  "file_bytes": "<binary>"
+}
+```
+
+Response (`201 Created`)
+
+```json
+{
+  "file_id": "file_8fK2x",
+  "updated_at":
+    "2026-05-16T12:00:00Z"
+}
+```
+
 - When a user uploads a file (e.g., Vacation.mp4), the request passes through multiple services before the upload is completed.
+
 ```
 Client
    │
@@ -249,7 +354,7 @@ Upload Successful
 
 **Sequence of Operations**
 
-- The client sends a `POST /upload` request.
+- The client sends a `POST /file` request.
 - The API Gateway `authenticates` the `user` and forwards the request.
 - The Upload Service generates a `unique FileID`.
 - The file is divided into smaller chunks (e.g., 64 MB each).
@@ -257,15 +362,17 @@ Upload Successful
 - Once all chunks are uploaded successfully, the `Metadata Service stores the file metadata` (name, size, owner, storage path, version, etc.) in the Metadata Database.
 - The server returns a success response to the client.
 
+##### Why Do We Use Chunking ?
 
-### Why Do We Use Chunking?
 Instead of uploading a large file (e.g., 5 GB) as a single unit, it is divided into smaller chunks (e.g., 64 MB each).
+
 ```
 5 GB File
       │
       ▼
 64 MB | 64 MB | 64 MB | ... | 64 MB
 ```
+
 **Benefits of Chunking:**
 - **Resume uploads**: If the upload is interrupted, only the remaining chunks need to be uploaded instead of restarting the entire file.
 - **Parallel uploads**: Multiple chunks can be uploaded simultaneously, reducing the total upload time.
@@ -273,9 +380,9 @@ Instead of uploading a large file (e.g., 5 GB) as a single unit, it is divided i
 - **Faster downloads**: Different chunks can be downloaded in parallel and merged on the client side.
 - **Improved reliability**: Large uploads become more resilient to network failures.
 
-### Chunk upload
-Consider a 1 GB file.
+#### Chunk upload
 
+Consider a 1 GB file.
 - If each chunk is 64 MB, the file is split into approximately 16 chunks.
 ```
 1 GB File
@@ -289,7 +396,8 @@ Chunk 16
 ```
 - Each chunk is uploaded and stored independently in the object storage system. Once all chunks are successfully uploaded, the metadata database records information about the file and the location of its chunks.
 
-### Parallel upload
+#### Parallel upload
+
 Uploading chunks one after another is slower.
 
 **Sequential Upload**
@@ -322,7 +430,22 @@ Multiple chunks are uploaded concurrently, making full use of the available netw
 - If one chunk fails, only that chunk needs to be retried while the others continue uploading.
 
 ---
-## Download Workflow
+#### 2. Download Workflow
+
+**Download API** 
+`GET /files/{file_id}`
+
+**Response:** `200 OK`
+
+```json
+{
+  "file_id": "file_8fK2x",
+  "file_name": "presentation.pptx",
+  "file_size": 52428800,
+  "file_bytes": "<binary>"
+}
+```
+
 When a user downloads a file, the system first retrieves the file's metadata to locate its chunks, then downloads and combines them before returning the complete file.
 ```
 Client
@@ -354,7 +477,8 @@ Merge Chunks
    ▼
 Return Complete File
 ```
-### Sequence of Operations
+##### Sequence of Operations
+
 - The client sends a `GET /download/{fileId}` request.
 - The `API Gateway authenticates the user` and forwards the request to the Download Service.
 - The Download Service requests the `file metadata from the Metadata Service`.
@@ -363,24 +487,47 @@ Return Complete File
 - The downloaded chunks are merged in the correct order to reconstruct the original file.
 - The complete file is returned to the client.
 
-### Why download in chunks?
+##### Why download in chunks?
+
 - `Faster downloads`: Multiple chunks can be downloaded simultaneously.
 - `Efficient retries`: If a chunk download fails, only that chunk needs to be downloaded again.
 - `Supports large files`: Even very large files can be downloaded efficiently without loading the entire file at once.
 - `Better reliability`: The download can often resume from the last successfully downloaded chunk if the connection is interrupted.
 
 ---
-## Synchronization
+#### 3. Synchronization
+
+**Sync API
+`GET /sync?since={timestamp}`
+
+`since` is the latest `updated_at` timestamp the device has already received, so the server only returns files that changed after it.
+
+**Response:** `200 OK`
+
+```json
+{
+  "changes": [
+    {
+      "type": "updated",
+      "file_id": "file_8fK2x",
+      "updated_at":
+        "2026-05-16T12:00:00Z"
+    }
+  ]
+}
+```
 
 - The Sync Service ensures that all devices logged into the same account stay up to date with the latest file changes.
+
 **Example**
 
 Suppose a user is logged in on:
-
 - 💻 Laptop
 - 📱 Phone
 - 📲 Tablet
+
 The user uploads Photo.jpg from the laptop.
+
 ```
 Laptop uploads Photo.jpg
           │
@@ -398,19 +545,47 @@ Download latest version automatically
 ```
 - As soon as the upload is completed, the Sync Service notifies the other devices that the file has changed. The phone and tablet then download the latest version, keeping all devices synchronized.
 
-### Real-Time Synchronization
+##### Real-Time Synchronization
 
 To notify devices immediately when a file changes, the system can use:
 
-- WebSockets – Maintains a persistent connection between the client and server for instant updates.
+- WebSocket – Maintains a persistent connection between the client and server for instant updates.
 - Long Polling – The client repeatedly checks the server for updates.
 - Push Notifications – The server pushes notifications to devices when a change occurs.
 
 **Note**: Services like `Google Drive` primarily use `Push Notifications` for real-time synchronization across devices.
 
-### Conflict Resolution
+---
+#### 4. Share file/ folder
 
-- A conflict occurs when the same file is modified simultaneously on multiple devices.
+**Share a file or folder**
+
+`POST /shares`
+
+Request
+
+```json
+{
+  "resource_id": "file_8fK2x",
+  "target_user_id": "user_xyz",
+  "permission": "read"
+}
+```
+
+Response (`201 Created`)
+
+```json
+{
+  "share_id": "share_99f"
+}
+```
+
+`permission` is `read` or `write` (sharing a folder covers everything inside it).
+
+---
+#### Conflict Resolution
+
+- A conflict occurs when the same file is modified simultaneously on multiple devices or from multiple users (when it is shared with multiple people) .
 
 **Example**
 - Laptop edits Report.pdf
@@ -419,9 +594,10 @@ To notify devices immediately when a file changes, the system can use:
 
 The system must decide how to handle these conflicting updates.
 
-#### Option 1: Last Write Wins (LWW)
+**Option 1: Last Write Wins (LWW)
 
 The most recent update overwrites the previous one.
+
 ```
 Laptop saves
       │
@@ -431,22 +607,22 @@ Phone saves later
       ▼
 Phone version replaces Laptop version
 ```
-**Advantages**
 
+**Advantages**
 - Simple to implement.
 - Minimal storage overhead.
 
 **Disadvantage**
-
 - Changes from the earlier update may be permanently lost.
 
-#### Option 2: Version Numbers
+
+**Option 2: Version Numbers
 
 Each file has a version number.
 
 **Example:**
-
 Current Version = 5
+
 ```
 Laptop downloads Version 5
 Phone downloads Version 5
@@ -456,6 +632,7 @@ Laptop uploads → Version 6 ✔
 Phone uploads → Based on Version 5 ❌
                Conflict Detected
 ```
+
 Since the phone is uploading an outdated version, the system detects a conflict instead of silently overwriting the latest file.
 
 **Advantages**
@@ -463,7 +640,7 @@ Since the phone is uploading an outdated version, the system detects a conflict 
 - Prevents accidental overwrites.
 - Makes conflict detection straightforward.
 
-#### Option 3: Keep Both Copies (Recommended)
+**Option 3: Keep Both Copies (Recommended)
 
 Instead of overwriting either version, the system saves both copies.
 
@@ -476,14 +653,14 @@ Report (Phone Copy).pdf
 The user can later compare the two versions and decide which one to keep.
 
 **Advantages**
-
 - No data is lost.
 - Safest approach for collaborative editing.
 
 **Real-world example**: `Dropbox` uses this approach by creating a `conflicted copy` when simultaneous edits cannot be merged automatically.
 
 ---
-## Versioning
+#### Versioning
+
 Instead of overwriting a file every time it is updated, the system creates a new version. This allows users to restore previous versions if needed.
 
 **Example**
@@ -507,7 +684,8 @@ Every upload increments the version number (Version++), while older versions are
 - Maintain an audit/history of changes.
 
 ---
-## File Deduplication
+#### File Deduplication
+
 Deduplication avoids storing multiple copies of the same file.
 
 **Example**
@@ -531,15 +709,15 @@ Suppose 100 users upload the same file (Ubuntu.iso).
     ▼
 100 Metadata Entries → Same Object
 ```
-The system computes a SHA-256 hash for every uploaded file.
 
+The system computes a SHA-256 hash for every uploaded file.
 - If the hash already exists, the file is not uploaded again.
 - Only a new metadata entry is created for that user.
 
 **Benefit**: Saves a significant amount of storage space.
 
 ---
-## Upload Workflow with Deduplication
+#### Upload Workflow with Deduplication
 
 - Before uploading a file, the system checks whether an identical file already exists.
 - If the file already exists, only the metadata is stored, avoiding duplicate uploads.
@@ -600,7 +778,8 @@ New metadata stored:
 - The `StoragePath points to the same object` (object123).
 - `No new copy` of the file is stored.
 
-#### Object Storage
+##### Object Storage
+
 Only one copy exists.
 ```
 Object Storage
@@ -608,7 +787,8 @@ Object Storage
 object123  ---> Ubuntu.iso
 ```
 
-#### Metadata Database
+##### Metadata Database
+
 ```
 FileID   User      StoragePath
 --------------------------------
@@ -630,11 +810,12 @@ User A deletes → count becomes 2
 User B deletes → count becomes 1
 User C deletes → count becomes 0
 ```
-Only when the reference count reaches 0 is the actual file removed from object storage.
+Only when the **reference count reaches 0 is the actual file removed from object storage.**
 
 ---
-## Caching
-Frequently accessed metadata is stored in a cache such as Redis to reduce database load.
+#### Caching
+
+***Frequently accessed metadata*** is stored in a cache such as Redis to reduce database load.
 
 **Example**
 ```
@@ -648,10 +829,11 @@ Redis Cache
    ▼
 Return Metadata
 ```
+
 If the metadata is not in the cache (cache miss), it is fetched from the database and stored in the cache for future requests.
 
 ---
-## Content Delivery Network (CDN)
+#### Content Delivery Network (CDN)
 
 - A CDN stores copies of frequently downloaded files on servers close to users.
 
@@ -678,131 +860,9 @@ Object Storage
 - Faster downloads.
 - Reduced load on object storage.
 
----
-## Folder structure
-Files are organized using a hierarchical folder structure.
-```
-Root
-├── Photos
-├── Movies
-└── Docs
-     ├── Resume.pdf
-     └── Notes.docx
-```
-Instead of storing the full path, each file stores its `ParentFolderID`.
-**Example**
-| FileID | ParentFolderID | FileName   |
-| ------ | -------------- | ---------- |
-| 201    | 15             | Resume.pdf |
-
-This makes moving and renaming folders efficient.
 
 ---
-## Consistency
-
-Different parts of the system require different consistency models.
-
-`1. Metadata → Strong Consistency`
-
-- Metadata must always be accurate.
-- This information must always be correct because the application depends on it to locate the file.
-
-**Example:**
-
-- User uploads a file.
-- Now suppose the metadata database is not updated due to a server failure.
-- **Now what happens?** 
-The user opens `Google Drive.`
-
-The application asks:
-
-`"Where is Resume.pdf?"`
-
-- It searches the metadata database.
-- The file exists in storage but cannot be found.
-```
-SELECT * FROM Files
-WHERE FileName='Resume.pdf';
-```
-- Result - `No rows found`
-- Therefore, metadata requires strong consistency.
-#### Why Strong Consistency?
-
-- When an upload succeeds, every client should immediately see the correct metadata.
-
-- There should never be a situation where:
-```
-Upload Successful
-
-↓
-
-Metadata missing
-
-↓
-
-File cannot be found
-```
-- This is why metadata databases usually use ACID transactions and strong consistency.
-
-
-`2. File Replication → Eventual Consistency`
-
-Now consider the actual file stored in object storage.
-
-Suppose each chunk is replicated to three storage servers.
-```
-Chunk A
-
-│
-├── Node 1
-├── Node 2
-└── Node 3
-```
-`Suppose the upload reaches Node 1 first.`
-```
-Time = 10:00
-
-Node1 ✔
-Node2 ✘
-Node3 ✘
-```
-`A few milliseconds later:`
-```
-Time = 10:01
-
-Node1 ✔
-Node2 ✔
-Node3 ✘
-```
-`Finally:`
-```
-Time = 10:02
-
-Node1 ✔
-Node2 ✔
-Node3 ✔
-```
-- The replicas were not updated at exactly the same instant.
-
-- Instead, they synchronized asynchronously.
-
-- Eventually, all three replicas contain the same data.
-
-`This is called eventual consistency.`
-
-#### Why is Eventual Consistency acceptable?
-
-Because the file is already safely stored.
-
-Even if one replica is slightly behind for a few milliseconds:
-
-- another replica has the latest copy,
-- the user can still download the file,
-- the remaining replicas will catch up shortly.
-- There is no permanent data loss.
-
----
-## Scaling
+#### Scaling
 
 A cloud storage system should scale independently for different components.
 
@@ -811,11 +871,13 @@ Metadata Database
 Shard data using UserID.
 Add Read Replicas for read-heavy workloads.
 ```
+
 Object Storage
 ```
 Add more storage servers as capacity grows.
 Stateless Services
 ```
+
 Services such as:
 ```
 Upload Service
@@ -825,3 +887,19 @@ Sync Service
 do not maintain session state, so additional instances can simply be added behind a Load Balancer to handle increased traffic.
 
 ---
+#### How can we make sure we never lose a file?
+
+The bytes in S3 are already safe. S3 copies every object across multiple data centers, and it's designed for 99.999999999% (11 nines) durability.
+
+Whenever a file is uploaded, store multiple replicas across different storage nodes or availability zones.
+If one storage node or zone fails, the other replicas are still available.
+
+The weak spot is Postgres (Metadata DB) . If it runs on a single machine and that machine's disk fails, the bytes are still in S3, but we no longer know which objects belong to which user or folder, so every file is effectively gone. We told those users that their uploads succeeded, so we can't let that happen.
+
+Take regular backups of:
+- Metadata database.
+- File metadata and chunk references.
+- Important configuration and access-control data.
+    
+Keep backups in a separate location or region so a disaster affecting the primary environment doesn't destroy the backups too.
+
