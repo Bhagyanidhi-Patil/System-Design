@@ -8,23 +8,6 @@
         "type": "tabs",
         "children": [
           {
-            "id": "76a95cb1642c1837",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "High level design/advanced_system_thinking/how_to_handle_hot_partitions.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "how_to_handle_hot_partitions"
-            }
-          },
-          {
             "id": "a435a710cb13fb8e",
             "type": "leaf",
             "state": {
@@ -225,10 +208,10 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "76a95cb1642c1837",
+  "active": "a435a710cb13fb8e",
   "lastOpenFiles": [
-    "High level design/advanced_system_thinking/when_to_choose_sql_nosql.md",
     "High level design/advanced_system_thinking/how_to_handle_hot_partitions.md",
+    "High level design/advanced_system_thinking/when_to_choose_sql_nosql.md",
     "High level design/advanced_system_thinking/where_would_you_place_cache.md",
     "High level design/system_design_problems/design-dropbox/design_dropbox.md",
     "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",

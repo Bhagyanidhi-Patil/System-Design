@@ -1,20 +1,19 @@
-# When Would You Choose PostgreSQL/MySQL Over MongoDB?
+#### When Would You Choose PostgreSQL/MySQL Over MongoDB?
 
-You would choose **PostgreSQL (SQL)** or **MySQL** over **MongoDB (NO SQL)** when your application requires:
+You would choose **PostgreSQL (SQL)** or **MySQL** **(i.e. SQL)** over **MongoDB (NO SQL)** when your application requires:
 
 * Strong data consistency
 * Complex relationships between data
 * ACID transactions
-* Structured data with a fixed schema
+* Structured data in rows and cols fomat with a fixed schema
 * Complex SQL queries and reporting
 
 ---
-
-## 1. When Data Has Relationships
+#### 1. When Data Has Relationships
 
 Relational databases are designed for related data.
 
-### Example: E-Commerce System
+**Example: E-Commerce System
 
 ```text
 Users
@@ -49,15 +48,14 @@ This is simple and efficient.
 
 **In MongoDB, handling complex relationships is often more difficult because data is usually denormalized.**
 
-### Choose PostgreSQL/MySQL When:
+##### Choose PostgreSQL/MySQL When:
 
 * Many table relationships exist.
 * JOINs are common.
 * Referential integrity is important.
 
 ---
-
-## 2. When ACID Transactions Are Critical
+#### 2. When ACID Transactions Are Critical
 
 ACID stands for:
 
@@ -66,7 +64,7 @@ ACID stands for:
 * Isolation
 * Durability
 
-### Banking Example
+##### Banking Example
 
 Transfer ₹1000:
 
@@ -85,7 +83,7 @@ Rollback Everything
 
 PostgreSQL and MySQL are excellent for this.
 
-### Choose PostgreSQL/MySQL When:
+##### Choose PostgreSQL/MySQL When:
 
 * Banking systems
 * Payment systems
@@ -93,8 +91,7 @@ PostgreSQL and MySQL are excellent for this.
 * Inventory management
 
 ---
-
-## 3. When Data Structure Is Stable
+#### 3. When Data Structure Is Stable
 
 Example:
 
@@ -125,14 +122,13 @@ This improves:
 * Validation
 * Consistency
 
-### Choose PostgreSQL/MySQL When:
+##### Choose PostgreSQL/MySQL When:
 
 * Data format rarely changes.
 * Strong schema enforcement is required.
 
 ---
-
-## 4. When Complex Queries Are Needed
+#### 4. When Complex Queries Are Needed
 
 Suppose management asks:
 
@@ -154,16 +150,14 @@ FROM orders
 GROUP BY region;
 ```
 
-### Choose PostgreSQL/MySQL When:
-
+##### Choose PostgreSQL/MySQL When:
 * Reporting systems
 * Dashboards
 * BI (Business Intelligence)
 * Analytics-heavy applications
 
 ---
-
-## 5. When Data Integrity Is Important
+#### 5. When Data Integrity Is Important
 
 Example:
 
@@ -190,14 +184,13 @@ You cannot create invalid references.
 
 MongoDB generally relies more on application-level validation.
 
-### Choose PostgreSQL/MySQL When:
+##### Choose PostgreSQL/MySQL When:
 
 * Referential integrity matters.
 * Data correctness is critical.
 
 ---
-
-## 6. When You Need Mature SQL Ecosystem
+#### 6. When You Need Mature SQL Ecosystem
 
 Benefits:
 
@@ -216,12 +209,11 @@ Examples:
 Most enterprise tooling works naturally with relational databases.
 
 ---
+### Real-World Examples
 
-# Real-World Examples
+**PostgreSQL/MySQL Use Cases
 
-## PostgreSQL/MySQL Use Cases
-
-### Banking
+**Banking
 
 ```text
 Accounts
@@ -237,8 +229,7 @@ Need:
 * Reliability
 
 ---
-
-### E-Commerce
+**E-Commerce
 
 ```text
 Users
@@ -254,8 +245,7 @@ Need:
 * Reporting
 
 ---
-
-### ERP Systems
+**ERP Systems
 
 ```text
 Employees
@@ -271,8 +261,7 @@ Need:
 * Reporting
 
 ---
-
-### Hospital Systems
+**Hospital Systems
 
 ```text
 Patients
@@ -288,12 +277,11 @@ Need:
 * Accuracy
 
 ---
-
-# When MongoDB Is Usually Better
+#### **When MongoDB Is Usually Better ?
 
 MongoDB shines when:
 
-### Flexible Schema
+**Flexible Schema
 
 ```json
 {
@@ -314,8 +302,7 @@ Another document:
 No schema changes required.
 
 ---
-
-### Rapidly Evolving Data
+##### Rapidly Evolving Data
 
 Examples:
 
@@ -325,8 +312,7 @@ Examples:
 * Content platforms
 
 ---
-
-### Large JSON Documents
+##### Large JSON Documents
 
 MongoDB stores JSON-like documents naturally.
 
@@ -341,8 +327,7 @@ Example:
 ```
 
 ---
-
-### High Write Throughput
+##### High Write Throughput
 
 Useful for:
 
@@ -352,8 +337,7 @@ Useful for:
 * Telemetry
 
 ---
-
-# Quick Decision Table
+### Quick Decision Table
 
 | Requirement           | PostgreSQL/MySQL | MongoDB |
 | --------------------- | ---------------- | ------- |
