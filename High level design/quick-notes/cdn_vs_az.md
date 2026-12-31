@@ -1,6 +1,4 @@
-# AZ vs CDN — Simple Explanation
-
-## 1. What is an AZ?
+#### 1. What is an AZ?
 
 **AZ = Availability Zone**
 

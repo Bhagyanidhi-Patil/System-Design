@@ -126,4 +126,9 @@ Instead, the system uses Redis cache to serve these requests and reduce database
 
 If the interviewer asks, `"Explain the Celebrity Problem,"` you can answer:
 
-> In a social media feed, fan-out-on-write works well for normal users because every new post is copied into followers' timelines, making reads very fast. However, if a celebrity with millions of followers posts, one write becomes millions of timeline updates, creating massive write amplification. To solve this, large systems use a hybrid approach: normal users use push, while celebrity posts are stored once and fetched during feed generation. The feed service merges the precomputed timeline with recent celebrity posts and caches celebrity content aggressively to avoid hot-key database reads.
+**Push (normal users)**-  When a normal user posts, that post is written into the feeds of people who follow them. Each follower already has a precomputed feed, so opening the app is mostly a read of their own feed.
+
+**Pull (celebrities**) -  A celebrity post is stored once, on the celebrity’s own timeline. It is not copied into 600 million follower feeds. When a follower opens the app, the system loads that user’s precomputed feed, fetches recent posts from the celebrities they follow, merges the two by time, and returns the result.
+
+**Why pull is used.** 
+Copying one post into 600 million feeds is a huge write amplification: the system has to do 600 million writes for a single post, which is slow, expensive, and can overload the write path. A hot partition is the related problem on the read side: millions of people hitting that same celebrity post (or that user’s row) at once. Hybrid fan-out avoids the write explosion; caching and replication handle the hot read.
