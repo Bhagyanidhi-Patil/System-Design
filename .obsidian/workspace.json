@@ -23,26 +23,8 @@
               "icon": "lucide-file",
               "title": "cdn_vs_az"
             }
-          },
-          {
-            "id": "8cff879adce76906",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "High level design/quick-notes/celebrity_problem.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "celebrity_problem"
-            }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -209,10 +191,10 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "8cff879adce76906",
+  "active": "53fe8801a69392e0",
   "lastOpenFiles": [
-    "High level design/quick-notes/cdn_vs_az.md",
     "High level design/quick-notes/celebrity_problem.md",
+    "High level design/quick-notes/cdn_vs_az.md",
     "High level design/advanced_system_thinking/how_to_make_system_idempotent.md",
     "High level design/advanced_system_thinking/where_would_you_place_cache.md",
     "High level design/advanced_system_thinking/when_to_choose_sql_nosql.md",

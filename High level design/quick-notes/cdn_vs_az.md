@@ -4,6 +4,9 @@
 
 Think of an AZ as **one separate data center (or a group of data centers) inside a cloud region**.
 
+A cloud region is one geographic area, and it is made up of multiple Availability Zones.
+Mumbai is the region. Inside it, `ap-south-1a`, `ap-south-1b`, and `ap-south-1c` are the AZs. 
+
 For example, suppose AWS has a region in Mumbai:
 
 ```text
@@ -15,7 +18,6 @@ Mumbai Region
 ```
 
 Each AZ has its own:
-
 * Servers
 * Storage
 * Networking
@@ -24,7 +26,7 @@ Each AZ has its own:
 
 The AZs are physically separated so that if something happens to one AZ, the others can continue working.
 
-## Cloud vs AZ
+#### Cloud vs AZ
 
 **Cloud** means you use infrastructure provided by a cloud provider instead of buying and managing all the physical infrastructure yourself.
 
@@ -73,7 +75,7 @@ Think:
 > ✅ **"AZ is an isolated physical infrastructure location provided by the cloud provider."**
 
 
-### Why do we need AZs?
+#### Why do we need AZs?
 
 Imagine your application runs only in AZ-1:
 
@@ -118,7 +120,7 @@ The load balancer sends users to AZ-2/AZ-3.
 
 ---
 
-## 2. What is a CDN?
+#### 2. What is a CDN?
 
 **CDN = Content Delivery Network**
 
@@ -173,7 +175,7 @@ So a US user gets `image.jpg` from a nearby CDN server instead of your server in
 
 ---
 
-## 3. Simple Real-World Example
+#### 3. Simple Real-World Example
 
 Imagine you own a pizza shop 🍕
 
@@ -229,7 +231,7 @@ That's basically a **CDN**.
 
 ---
 
-## 4. AZ vs CDN
+#### 4. AZ vs CDN
 
 |                      | AZ                                 | CDN                              |
 | -------------------- | ---------------------------------- | -------------------------------- |
@@ -251,7 +253,7 @@ That's basically a **CDN**.
 > **An Availability Zone is an isolated infrastructure location within a cloud region used mainly for high availability and fault tolerance, while a CDN is a geographically distributed network of edge servers used mainly to reduce latency and speed up content delivery.**
 
 
-# They Can Work Together
+### They Can Work Together
 
 A large application might use **both CDN and Availability Zones**:
 
