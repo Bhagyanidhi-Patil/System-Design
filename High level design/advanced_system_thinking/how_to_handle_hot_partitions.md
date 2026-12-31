@@ -1,11 +1,19 @@
-# How would you handle hot partitions?
-## What is a Hot Partition?
+
+#### Each shard runs on own server ?
+
+- Each shard is meant to run on its own server. That is the point of Sharding.
+
+- You start with one database that has grown too big, or too busy, for one machine. Sharding splits it into smaller pieces. Each piece is a shard, and each shard lives on a different server. Server A holds some customers, server B holds others, server C holds the rest. A query for one customer goes to the server that stores that customer, not to every server.
+
+- One shard is one set of data with one main server. That server stores the rows and handles the reads and writes for them. The other shards are on other servers, so no single machine has to hold the whole database.
+
+#### What is a Hot Partition?
 
 - A hot partition happens when one partition/shard receives a disproportionately large amount of traffic (reads, writes, or both) compared to other partitions. This creates a bottleneck because the overloaded partition reaches its CPU, memory, network, or storage limits while other partitions remain underutilized.
 
 - Think of it like a supermarket with 10 checkout counters where 90% of customers stand in one line. The store has plenty of capacity overall, but that one line becomes painfully slow.
 
-Consider a distributed database:
+Consider a distributed database :
 
 ```
 Users Table
@@ -20,11 +28,11 @@ Even if the cluster has plenty of total capacity, the overloaded shard becomes t
 
 ---
 
-## Why Hot Partitions Are Bad ?
+#### Why Hot Partitions Are Bad ?
 
 A hot partition can create several serious problems in a distributed system:
 
-### Increased Latency
+**1. Increased Latency**
 
 When requests arrive faster than a partition can process them, a queue starts building up.
 
@@ -40,24 +48,19 @@ Latency increases
 As the backlog grows, users experience slower response times.
 
 ---
+**2. Reduced Throughput
 
-### Reduced Throughput
+Throughput is how much work a system finishes in a given amount of time. For a database, that usually means how many reads and writes it completes per second.
 
-The overall throughput of a distributed system is often limited by its busiest partition.
+A hot partition reduces throughput because the extra servers cannot help with the traffic that is stuck on one shard.
 
-```
-Total Cluster Capacity = 100,000 req/sec
+Say you have 4 shards, and each one can finish 1,000 requests per second. Spread evenly, the database can finish about 4,000 per second.
 
-Hottest Shard Capacity = 5,000 req/sec
-
-Effective System Throughput ≈ 5,000 req/sec
-```
-
-Even though the cluster has significant unused capacity elsewhere, the hot shard becomes the limiting factor.
+If almost every request hits shard 1, that shard still tops out at 1,000 per second. 
+Shards 2, 3, and 4 sit idle. Their spare capacity does not count, because those requests cannot be moved to them. The whole database's throughput drops from about 4,000 to about 1,000.
 
 ---
-
-###  Cascading Failures
+**3. Cascading Failures
 
 A hot partition can trigger a chain reaction across the system:
 
@@ -80,17 +83,15 @@ Additional shards become overloaded
 This feedback loop can quickly escalate into a large-scale outage if not properly handled.
 
 ---
+#### Common Causes of Hot Partitions
 
-## Common Causes of Hot Partitions
+##### 1. Poor Partition Key (Uneven Distribution)
 
-
-### 1. Poor Partition Key (Uneven Distribution)
-
-### Problem
+**Problem
 
 The partition key should distribute both data and traffic evenly. If one key value is significantly more common than others, a single partition can become overloaded while the rest remain underutilized.
 
-### Example
+**Example
 
 Suppose a database partitions data using:
 
@@ -122,7 +123,7 @@ Shard 2 -> 5%
 Shard 3 -> 5%
 ```
 
-### Why It Happens
+**Why It Happens
 
 Even if data is partitioned correctly, user behavior may not be evenly distributed.
 
@@ -132,7 +133,7 @@ For example:
 * Most searches target USA records.
 * Most writes belong to USA users.
 
-### Impact
+**Impact
 
 ```text
 Shard 1 latency increases
@@ -141,7 +142,7 @@ Requests start timing out
 Other shards remain mostly idle
 ```
 
-### Better Approach
+**Better Approach
 
 Use a higher-cardinality key:
 
@@ -159,9 +160,9 @@ Since there are millions of unique user IDs, requests are spread much more evenl
 
 ---
 
-### 2. Sequential Keys (Traffic Concentrates on New Data)
+##### 2. Sequential Keys (Traffic Concentrates on New Data)
 
-### Problem
+**Problem
 
 Keys are generated in increasing order:
 
@@ -176,7 +177,7 @@ Keys are generated in increasing order:
 
 In many systems, recently created records receive the majority of traffic.
 
-### Example
+**Example
 
 Suppose data is partitioned by order ID ranges:
 
@@ -208,7 +209,7 @@ Shard 2 -> 10%
 Shard 3 -> 85%
 ```
 
-### Why It Happens
+**Why It Happens
 
 Users typically interact with recent orders:
 
@@ -221,7 +222,7 @@ Pay for Order
 
 These operations repeatedly hit the newest partition.
 
-### Better Approach
+**Better Approach
 
 Use hashing:
 
@@ -240,16 +241,14 @@ Order 3000 -> Shard 4
 Now traffic is distributed across multiple shards instead of concentrating on the newest one.
 
 ---
+##### 3. Celebrity Problem (Skewed Access Pattern)
 
-### 3. Celebrity Problem (Skewed Access Pattern)
-
-### Problem
+**Problem
 
 A single record becomes extremely popular.
-
 Even if data is perfectly distributed, traffic may not be.
 
-### Example
+**Example
 
 Consider a social media platform:
 
@@ -273,7 +272,6 @@ Shard 7
 ```
 
 Every time followers:
-
 * Open her profile
 * Read her posts
 * View her timeline
@@ -285,7 +283,7 @@ the requests hit:
 Shard 7 🔥🔥🔥
 ```
 
-### Visualization
+ **Visualization
 
 ```text
 Shard 1 -> 100 req/sec
@@ -294,14 +292,13 @@ Shard 3 -> 120 req/sec
 Shard 7 -> 50,000 req/sec 🔥
 ```
 
-### Why It Happens
+**Why It Happens
 
 Traffic is determined by popularity, not by the amount of stored data.
 
 A single row or user record can generate millions of requests.
 
-### Common Solutions
-
+**Common Solutions
 * Caching (Redis)
 * CDN
 * Read replicas
@@ -321,14 +318,13 @@ Millions of Reads Served
 Instead of hitting the database for every request, most reads are served from the cache.
 
 ---
+##### 4. Time-Based Keys (Current Time Becomes Hot)
 
-### 4. Time-Based Keys (Current Time Becomes Hot)
-
-### Problem
+**Problem
 
 Data is partitioned using time-based values.
 
-Example:
+**Example:
 
 ```text
 partition_key = current_day
@@ -342,7 +338,7 @@ Partitions:
 2026-06-14
 ```
 
-### What Happens
+**What Happens
 
 Today's partition receives almost all new traffic:
 
@@ -360,7 +356,7 @@ which go to:
 
 Older partitions receive little or no traffic.
 
-### Example
+**Example
 
 An event logging system:
 
@@ -378,7 +374,7 @@ Traffic distribution:
 2026-06-12 -> 0%
 ```
 
-### Impact
+**Impact
 
 ```text
 Current partition overloaded
@@ -386,7 +382,7 @@ Write latency increases
 Throughput drops
 ```
 
-### Better Approach
+**Better Approach
 
 Add a secondary distribution key.
 
@@ -416,13 +412,13 @@ Now today's writes are spread across multiple partitions rather than being conce
 
 ---
 
-## Solutions for Hot Partitions
+#### Solutions for Hot Partitions
 
-### Solution 1: Better Partitioning Strategy
+##### Solution 1: Better Partitioning Strategy
 
 The most fundamental solution is to choose a partition key that distributes traffic uniformly.
 
-### Bad Example
+**Bad Example
 
 ```text
 partition_key = user_country
@@ -430,7 +426,7 @@ partition_key = user_country
 
 Since some countries generate significantly more traffic than others, certain partitions become overloaded.
 
-### Better Example
+**Better Example
 
 ```text
 partition_key = hash(user_id)
@@ -446,9 +442,9 @@ hash(user3) → Shard 1
 
 Traffic is distributed more evenly across shards.
 
-### Why Hashing Helps
+**Why Hashing Helps
 
-Without hashing:
+*Without hashing:
 
 ```text
 USA   → Shard 1
@@ -457,7 +453,7 @@ India → Shard 2
 
 Most requests may end up on a single shard.
 
-With hashing:
+*With hashing:
 
 ```text
 hash(USA-user1)
@@ -469,7 +465,7 @@ Users are spread across many partitions, preventing hotspots.
 
 ---
 
-### Solution 2: Consistent Hashing
+##### Solution 2: Consistent Hashing
 
 Traditional partitioning often uses:
 
@@ -488,22 +484,20 @@ Consistent hashing places nodes and keys on a hash ring.
 | Adding a server remaps most keys | Adding a server remaps only a small range |
 | Simple                           | More scalable                             |
 ```
-### Benefits
 
+**Benefits
 * Better key distribution
 * Minimal data movement during scaling
 * Easier node addition and removal
 * Reduced re-sharding costs
 
-Commonly used in:
-
+*Commonly used in:*
 * Apache Cassandra
 * Amazon DynamoDB
 * Distributed caching systems
 
 ---
-
-### Solution 3: Virtual Nodes (VNodes)
+##### Solution 3: Virtual Nodes (VNodes)
 
 Even with consistent hashing, partitions may still be uneven.
 
@@ -530,8 +524,7 @@ Physical Node B
  └─ vnode6
 ```
 
-### Benefits
-
+**Benefits
 * Better load balancing
 * More uniform data distribution
 * Easier re-distribution during scaling
@@ -540,8 +533,7 @@ Physical Node B
 Virtual nodes are a common discussion point in system design interviews.
 
 ---
-
-### Solution 4: Key Salting (Write Sharding)
+##### Solution 4: Key Salting (Write Sharding)
 
 Key salting is a popular technique for handling write hotspots.
 
@@ -578,7 +570,7 @@ Choose a shard using:
 hash(request) % 4
 ```
 
-### Before
+**Before
 
 ```text
 All Writes
@@ -586,7 +578,7 @@ All Writes
 Partition 5 🔥
 ```
 
-### After
+**After
 
 ```text
 25% → Partition 1
@@ -595,7 +587,7 @@ Partition 5 🔥
 25% → Partition 4
 ```
 
-### Drawback
+**Drawback
 
 Reads become more expensive.
 
@@ -614,7 +606,7 @@ This read-versus-write trade-off is frequently discussed in interviews.
 
 ---
 
-### Solution 5: Replication for Read Hotspots
+##### Solution 5: Replication for Read Hotspots
 
 When the workload is primarily read-heavy:
 
@@ -641,25 +633,22 @@ Load Balancer
 Replica Pool
 ```
 
-### Benefits
-
+ **Benefits
 * Higher read throughput
 * Reduced load on primary database
 * Improved availability
 
-Commonly used in:
-
+*Commonly used in:*
 * MySQL
 * PostgreSQL
 * MongoDB
 
 ---
-
-### Solution 6: Caching
+##### Solution 6: Caching
 
 Caching is one of the most effective solutions for celebrity-style hotspots.
 
-### Without Cache
+##### Without Cache
 
 ```text
 Users
@@ -667,7 +656,7 @@ Users
 Database 🔥
 ```
 
-### With Cache
+##### With Cache
 
 ```text
 Users
@@ -677,7 +666,7 @@ Cache
 Database
 ```
 
-### Example
+**Example
 
 Traffic:
 
@@ -706,11 +695,9 @@ Popular caching systems:
 * Memcached
 
 ---
-
-### Solution 7: CDN for Extreme Read Hotspots
+##### Solution 7: CDN for Extreme Read Hotspots
 
 For static content such as:
-
 * Videos
 * Images
 * Profile pictures
@@ -725,130 +712,14 @@ CDN Edge Server
 Origin Server
 ```
 
-### Benefits
-
+**Benefits
 * Lower latency
 * Reduced origin traffic
 * Better global performance
 
-Popular CDNs:
-
+*Popular CDNs:
 * Cloudflare
 * Akamai
 * Amazon CloudFront
 
 ---
-
-### Solution 8: Dynamic Re-Sharding
-
-When a shard becomes too large or receives too much traffic, split it into smaller shards.
-
-### Before
-
-```text
-Shard A
-500 GB
-```
-
-### After
-
-```text
-Shard A1
-Shard A2
-```
-
-Traffic is now distributed:
-
-```text
-50%
- ↓
-Shard A1
-
-50%
- ↓
-Shard A2
-```
-
-Example:
-
-```text
-Users A-M → Shard A1
-Users N-Z → Shard A2
-```
-
-This approach is widely used in large-scale distributed databases.
-
----
-
-### Solution 9: Adaptive Partitioning
-
-Modern databases continuously monitor partition health.
-
-Metrics include:
-
-```text
-CPU Usage
-Memory Usage
-Traffic Volume
-Latency
-```
-
-If thresholds are exceeded:
-
-```text
-CPU > 80%
-Latency > Threshold
-Traffic > Threshold
-```
-
-The system automatically:
-
-* Splits shards
-* Adds replicas
-* Migrates partitions
-* Rebalances traffic
-
-This enables automatic scaling and hotspot mitigation.
-
----
-
-### Solution 10: Queue-Based Load Smoothing
-
-Useful when traffic arrives in bursts.
-
-### Direct Writes
-
-```text
-Client
-  ↓
-Database
-```
-
-A sudden spike can overload the database.
-
-### Queue-Based Architecture
-
-```text
-Client
-  ↓
-Message Queue
-  ↓
-Workers
-  ↓
-Database
-```
-
-Examples:
-
-* Apache Kafka
-* RabbitMQ
-* Amazon SQS
-
-### Benefits
-
-* Absorbs traffic spikes
-* Smooths write rates
-* Protects hot partitions
-* Improves system stability
-
-The queue acts as a buffer between incoming traffic and the database.

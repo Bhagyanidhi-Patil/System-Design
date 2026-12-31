@@ -4,16 +4,16 @@
     "type": "split",
     "children": [
       {
-        "id": "4ab4a35639ad5f4a",
+        "id": "b20d257ee5323609",
         "type": "tabs",
         "children": [
           {
-            "id": "fe39956b2507bc69",
+            "id": "76a95cb1642c1837",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "High level design/system_design_problems/design-dropbox/design_dropbox.md",
+                "file": "High level design/advanced_system_thinking/how_to_handle_hot_partitions.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,41 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "design_dropbox"
+              "title": "how_to_handle_hot_partitions"
+            }
+          },
+          {
+            "id": "a435a710cb13fb8e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "High level design/advanced_system_thinking/when_to_choose_sql_nosql.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "when_to_choose_sql_nosql"
+            }
+          },
+          {
+            "id": "c9a449584101eed2",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "High level design/advanced_system_thinking/where_would_you_place_cache.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "where_would_you_place_cache"
             }
           }
         ]
@@ -191,13 +225,15 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "fe39956b2507bc69",
+  "active": "76a95cb1642c1837",
   "lastOpenFiles": [
-    "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
+    "High level design/advanced_system_thinking/when_to_choose_sql_nosql.md",
+    "High level design/advanced_system_thinking/how_to_handle_hot_partitions.md",
+    "High level design/advanced_system_thinking/where_would_you_place_cache.md",
     "High level design/system_design_problems/design-dropbox/design_dropbox.md",
+    "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
     "Untitled.canvas",
     "High level design/system_design_problems/Untitled",
-    "High level design/advanced_system_thinking/how_to_handle_hot_partitions.md",
     "High level design/quick-notes/cdn.md",
     "High level design/advanced_system_thinking/scale-from-zero-to-million-users/CDN.md",
     "High level design/quick-notes/caching-strategies.md",
@@ -231,8 +267,6 @@
     "Low level design/LRU cache/UML.png",
     "Low level design/LRU cache/UML.md",
     "Excalidraw",
-    "Low level design/Design filesystem/Untitled.md",
-    "Low level design/Design filesystem/requirements.md",
-    "Untitled.md"
+    "Low level design/Design filesystem/Untitled.md"
   ]
 }
