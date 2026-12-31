@@ -1,4 +1,3 @@
-# Celebrity Problem
 
 The Celebrity Problem is one of the most common deep-dive questions in HLD interviews, especially when designing systems like 
 - Twitter/X
@@ -7,27 +6,27 @@ The Celebrity Problem is one of the most common deep-dive questions in HLD inter
 - LinkedIn Feed
 - and YouTube Subscription Feed.
 
+*The celebrity problem is when a small number of users or items get vastly more traffic than the rest, so the shard, cache key, or fan-out path that holds them becomes a hot-partition. 
+
 > **"What happens if Cristiano Ronaldo (600M followers) posts a tweet?"**
 
 This is called the `Celebrity Problem`. A user with millions of followers creates an enormous spike in work for the system. The standard industry solution is a `hybrid fan-out strategy: push updates for normal users, but pull updates for celebrities at read time.`
 
-## Feed Generation Basics
+#### Feed Generation Basics
 
 Suppose:
-
 - A follows B
 - A follows C
 - A follows D
 
 When A opens Twitter, the system has to show:
-
 - B's tweet
 - C's tweet
 - D's tweet
 
-There are two approaches.
+#### There are two approaches.
 
-## Approach 1: Fan-out on Write (Push Model)
+##### Approach 1: Fan-out on Write (Push Model)
 
 Whenever someone posts, such as B posting a tweet, the system immediately copies it to every follower's feed.
 
@@ -47,18 +46,16 @@ The system writes:
 
 So when A opens Twitter, the system just reads Feed(A). This is very fast.
 
-### Advantages
-
+**Advantages
 - Read becomes extremely fast.
 - User opens the app and gets the feed immediately.
 - This is perfect for normal users.
 
-### Problem
+##### Problem
 
 Suppose Cristiano Ronaldo has 600 million followers and posts a tweet like "Hello".
 
 The system must perform:
-
 - 600 million writes
 - 600 million DB writes
 - 600 million Redis writes
@@ -66,71 +63,66 @@ The system must perform:
 
 This creates a huge spike and may crash servers.
 
-## Approach 2: Fan-out on Read (Pull Model)
+##### Approach 2: Fan-out on Read (Pull Model)
 
 Instead of pushing to followers, the system stores the tweet only once in the tweet database.
 
 When the user opens the app:
-
 1. Get the people I follow
 2. Fetch the latest tweets
 3. Merge them
 4. Return the feed
 
-### Advantage
+**Advantage
 
 A single tweet results in:
-
 - one DB write
 - one write even for 1 billion followers
 
 This avoids write explosion.
 
-### Problem
+#### Problem
 
 If 1 million users open Twitter at the same time, every request has to fetch the same celebrity tweets. This creates hot keys and increases read latency.
 
-## Comparison
+#### Comparison
 
-| Approach | Read Performance | Write Performance | Best For |
-|---------|------------------|-------------------|----------|
-| Push Model | Fast | Heavy | Normal users |
-| Pull Model | Slower | Light | Celebrities |
+| Approach   | Read Performance | Write Performance | Best For     |
+| ---------- | ---------------- | ----------------- | ------------ |
+| Push Model | Fast             | Heavy             | Normal users |
+| Pull Model | Slower           | Light             | Celebrities  |
 
-## Industry Solution: Hybrid Approach
+#### Industry Solution: Hybrid Approach
 
 Companies use a combination of both:
+- Normal users use push - fanout write method
+- Celebrities use pull - fanout read method
 
-- Normal users use push
-- Celebrities use pull
-
-### Rule
-
+**Rule
 - Followers < 100K ? Push
 - Followers >= 100K ? Pull
 
 The threshold is configurable based on system capacity.
 
-## Example
+**Example
 
 Alice has 300 followers. When she posts, pushing to 300 feeds is easy.
 
 Ronaldo has 600 million followers. When he posts, the system does not push to all followers. Instead, it stores the tweet once in the tweet table and later fetches it during feed generation.
 
 When the user opens the feed, the system:
-
 1. Reads the pushed feed
 2. Fetches celebrity posts
 3. Merges them
 4. Returns the final feed
 
-## Why Cache Celebrity Posts?
+#### Why Cache Celebrity Posts?
 
 If 10 million users refresh at the same time, they all request Ronaldo's latest post. Without caching, the database receives millions of reads and becomes overloaded.
 
 Instead, the system uses Redis cache to serve these requests and reduce database load. Large systems often replicate these hot cache entries to spread the load.
 
-## Interview Answer
+#### Interview Answer
 
 If the interviewer asks, `"Explain the Celebrity Problem,"` you can answer:
 
