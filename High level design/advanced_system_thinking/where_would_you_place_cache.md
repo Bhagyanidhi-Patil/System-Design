@@ -1,5 +1,5 @@
-# Where would you place cache in your design? 
-## 1. First Principle: Cache Close to the Consumer
+
+#### 1. First Principle: Cache Close to the Consumer
 
 A general rule:
 
@@ -34,10 +34,9 @@ Database
 Each layer solves a different problem.
 
 ---
+#### 2. Browser Cache (Client-Side Cache)
 
-## 2. Browser Cache (Client-Side Cache)
-
-### What is it?
+**What is it?
 
 A **browser cache** is storage inside the user's browser that keeps copies of files previously downloaded from a website, such as images, CSS, and JavaScript files. When the user visits the website again, the browser can reuse these local copies instead of downloading them again.
 

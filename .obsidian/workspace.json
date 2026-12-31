@@ -4,16 +4,16 @@
     "type": "split",
     "children": [
       {
-        "id": "b20d257ee5323609",
+        "id": "d9b38707b54825dd",
         "type": "tabs",
         "children": [
           {
-            "id": "a435a710cb13fb8e",
+            "id": "c5ef12a081df82f9",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "High level design/advanced_system_thinking/when_to_choose_sql_nosql.md",
+                "file": "High level design/advanced_system_thinking/how_to_make_system_idempotent.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,16 +21,16 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "when_to_choose_sql_nosql"
+              "title": "how_to_make_system_idempotent"
             }
           },
           {
-            "id": "c9a449584101eed2",
+            "id": "8cff879adce76906",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "High level design/advanced_system_thinking/where_would_you_place_cache.md",
+                "file": "High level design/quick-notes/celebrity_problem.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -38,7 +38,24 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "where_would_you_place_cache"
+              "title": "celebrity_problem"
+            }
+          },
+          {
+            "id": "53fe8801a69392e0",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "High level design/quick-notes/cdn_vs_az.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "cdn_vs_az"
             }
           }
         ]
@@ -208,11 +225,14 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "a435a710cb13fb8e",
+  "active": "c5ef12a081df82f9",
   "lastOpenFiles": [
-    "High level design/advanced_system_thinking/how_to_handle_hot_partitions.md",
-    "High level design/advanced_system_thinking/when_to_choose_sql_nosql.md",
+    "High level design/quick-notes/cdn_vs_az.md",
+    "High level design/quick-notes/celebrity_problem.md",
+    "High level design/advanced_system_thinking/how_to_make_system_idempotent.md",
     "High level design/advanced_system_thinking/where_would_you_place_cache.md",
+    "High level design/advanced_system_thinking/when_to_choose_sql_nosql.md",
+    "High level design/advanced_system_thinking/how_to_handle_hot_partitions.md",
     "High level design/system_design_problems/design-dropbox/design_dropbox.md",
     "High level design/system_design_problems/design-rate-limiter/rate_limiter.md",
     "Untitled.canvas",
@@ -246,10 +266,7 @@
     "High level design/system_design_problems/design-paste-bin/design-pastebin.md",
     "Low level design/Design filesystem/UML.png",
     "Excalidraw/Drawing 2026-10-27 22.32.05.excalidraw.md",
-    "Low level design/LRU cache/Drawing 2026-10-27 21.51.23.excalidraw.md",
     "Low level design/LRU cache/UML.png",
-    "Low level design/LRU cache/UML.md",
-    "Excalidraw",
-    "Low level design/Design filesystem/Untitled.md"
+    "Excalidraw"
   ]
 }
